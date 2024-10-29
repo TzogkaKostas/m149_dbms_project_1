@@ -31,12 +31,9 @@ def _insert_data_part_2(dataframe, table, df_columns, db_columns=None):
 
 def insert_data_part_2(df):
     _insert_data_part_2(df, 'area', ['AREA', 'AREA NAME'])
-    ## crime
     _insert_data_part_2(df[df['Premis Cd'].notna()], 'premise', ['Premis Cd', 'Premis Desc'])
     _insert_data_part_2(df[df['Weapon Used Cd'].notna()], 'weapon', ['Weapon Used Cd', 'Weapon Desc'])
-    ## mocode
     _insert_data_part_2(df[df['Status'].notna()], 'status', ['Status', 'Status Desc'])
-    ## district
 
 def _insert_data_part_3(dataframe, table, df_columns, db_columns):
     data = dataframe[df_columns].to_numpy().tolist()
@@ -50,7 +47,47 @@ def insert_data_part_3(df):
     _insert_data_part_3(df[df['Premis Cd'].notna()], 'report_premise', ["DR_NO", "Premis Cd"], '("report_dr_no", "premise_id")')
     _insert_data_part_3(df[df['Weapon Used Cd'].notna()], 'report_weapon', ["DR_NO", "Weapon Used Cd"], '("report_dr_no", "weapon_id")')
     _insert_data_part_3(df[df['Status'].notna()], 'report_status', ["DR_NO", "Status"], '("report_dr_no", "status_id")')
+    _insert_data_part_3(df[df['Rpt Dist No'].notna()], 'report_district', ["DR_NO", "Rpt Dist No"], '("report_dr_no", "district_id")')
 
+def insert_data_part_4_a(df):
+    crimes0 = df[['Crm Cd', 'Crm Cd Desc']]
+    crimes1 = pd.DataFrame({'Crm Cd': df['Crm Cd 1'], 'Crm Cd Desc': None})
+    crimes2 = pd.DataFrame({'Crm Cd': df['Crm Cd 2'], 'Crm Cd Desc': None})
+    crimes3 = pd.DataFrame({'Crm Cd': df['Crm Cd 3'], 'Crm Cd Desc': None})
+    crimes4 = pd.DataFrame({'Crm Cd': df['Crm Cd 4'], 'Crm Cd Desc': None})
+    all_crimes = pd.concat([crimes0, crimes1, crimes2, crimes3, crimes4], ignore_index=True)
+
+    data = all_crimes[all_crimes['Crm Cd'].notna()].drop_duplicates(subset='Crm Cd').values
+    insert_query = "INSERT INTO crime" + " VALUES (%s, %s)"
+
+    cursor.executemany(insert_query, data)
+
+def insert_data_part_4_b(df):
+    crimes0 = df[['DR_NO', 'Crm Cd']]
+    crimes1 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 1']})
+    crimes2 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 2']})
+    crimes3 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 3']})
+    crimes4 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 4']})
+    all_crimes = pd.concat([crimes0, crimes1, crimes2, crimes3, crimes4], ignore_index=True)
+
+    data = all_crimes[all_crimes['Crm Cd'].notna()].drop_duplicates(subset=['DR_NO', 'Crm Cd']).values
+
+    insert_query = "INSERT INTO report_crime" + " VALUES (%s, %s)"
+    cursor.executemany(insert_query, data)
+
+def insert_data_part_4(df):
+    insert_data_part_4_a(df)
+    insert_data_part_4_b(df)
+
+def insert_data_part_5(df):
+    df = df[df['Mocodes'].notna()]
+    df['Mocodes'] = df['Mocodes'].str.split()
+    df = df.explode('Mocodes')
+    data = df[['DR_NO', 'Mocodes']].values
+
+    insert_query = "INSERT INTO report_mocode " + " VALUES (%s, %s)"
+
+    cursor.executemany(insert_query, data)
 
 file_name = "Crime_Data_from_2020_to_Present_20241027.csv"
 file_path = "../data_project_1/" + file_name
@@ -72,40 +109,25 @@ df = pd.read_csv(file_path, converters={'TIME OCC': str})
 #                 'Crm Cd 2', 'Crm Cd 3', 'Crm Cd 4', 'LOCATION', 'Cross Street', 'LAT',
 #                 'LON']
 
+# required pre-processing
 df.loc[df['Status Desc'] == 'UNK', ['Status']] = 'CC'
-
 df = df.replace(float('nan'), None)
 
-print(df.dtypes)
-
+# populate table: report
 insert_data_part_1(df)
+
+# populate table: area, premise, weapon, status
 insert_data_part_2(df)
+
+# populate table: report_area, report_premise, report_weapon, report_status, report_district
 insert_data_part_3(df)
 
+# populate table: crime, report_crime
+insert_data_part_4(df)
 
-# df_columns = ["Weapon Used Cd", "Weapon Desc"]
-# df = df[df['Weapon Used Cd'].notna()]
-# data = df[df_columns].drop_duplicates().values
-# insert_query = "INSERT INTO weapon " + " VALUES (%s, %s)"
+# populate table: report_mocode
+insert_data_part_5(df)
 
-
-
-# df_columns = ["DR_NO", "AREA"]
-# data = df[df_columns].to_numpy().tolist()
-# db_columns = '("report_dr_no", "area_id")'
-# table = 'report_area '
-# insert_query = "INSERT INTO " + table + db_columns + " VALUES (%s, %s)"
-
-
-# print(df.dtypes)
-# print(df.iloc[0])
-# print(data[0])
-# print(insert_query)
-
-# for i in range(2):
-#     print(type(data[0][i]))
-
-# cursor.executemany(insert_query, data)
 
 conn.commit()
 

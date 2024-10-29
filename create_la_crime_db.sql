@@ -2,6 +2,7 @@
 -- Please log an issue at https://github.com/pgadmin-org/pgadmin4/issues/new/choose if you find any bugs, including reproduction steps.
 BEGIN;
 
+
 CREATE TABLE IF NOT EXISTS public.report
 (
     dr_no character(9) NOT NULL,
@@ -29,7 +30,6 @@ CREATE TABLE IF NOT EXISTS public.crime
 (
     id integer NOT NULL,
     description character varying(255),
-    category integer,
     PRIMARY KEY (id)
 );
 
@@ -44,12 +44,6 @@ CREATE TABLE IF NOT EXISTS public.weapon
 (
     id integer NOT NULL,
     description character varying(255),
-    PRIMARY KEY (id)
-);
-
-CREATE TABLE IF NOT EXISTS public.mocode
-(
-    id integer NOT NULL,
     PRIMARY KEY (id)
 );
 
@@ -176,14 +170,6 @@ ALTER TABLE IF EXISTS public.report_weapon
 ALTER TABLE IF EXISTS public.report_mocode
     ADD FOREIGN KEY (report_dr_no)
     REFERENCES public.report (dr_no) MATCH SIMPLE
-    ON UPDATE NO ACTION
-    ON DELETE NO ACTION
-    NOT VALID;
-
-
-ALTER TABLE IF EXISTS public.report_mocode
-    ADD FOREIGN KEY (mocode_id)
-    REFERENCES public.mocode (id) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
