@@ -2,21 +2,20 @@
 -- Please log an issue at https://github.com/pgadmin-org/pgadmin4/issues/new/choose if you find any bugs, including reproduction steps.
 BEGIN;
 
-
 CREATE TABLE IF NOT EXISTS public.report
 (
-    "DR_NO" character(9) NOT NULL,
+    dr_no character(9) NOT NULL,
     date_rptd timestamp without time zone,
     date_occ timestamp without time zone,
     time_occ time without time zone,
-    age character(2),
-    sex character(1),
-    descent character(1),
+    victim_age smallint,
+    victim_sex character(1),
+    victim_descent character(1),
     location character varying(255),
     cross_street character varying(255),
     latitude double precision,
     longitude double precision,
-    PRIMARY KEY ("DR_NO")
+    PRIMARY KEY (dr_no)
 );
 
 CREATE TABLE IF NOT EXISTS public.area
@@ -56,62 +55,63 @@ CREATE TABLE IF NOT EXISTS public.mocode
 
 CREATE TABLE IF NOT EXISTS public.status
 (
-    id integer NOT NULL,
+    id character(2) NOT NULL,
     description character varying(255),
-    PRIMARY KEY (id)
-);
-
-CREATE TABLE IF NOT EXISTS public.district
-(
-    id integer NOT NULL,
     PRIMARY KEY (id)
 );
 
 CREATE TABLE IF NOT EXISTS public.report_area
 (
-    "report_DR_NO" character(9) NOT NULL,
-    area_id integer NOT NULL
+    report_dr_no character(9) NOT NULL,
+    area_id integer NOT NULL,
+    PRIMARY KEY (report_dr_no)
 );
 
 CREATE TABLE IF NOT EXISTS public.report_crime
 (
-    "report_DR_NO" character(9) NOT NULL,
-    crime_id integer NOT NULL
+    report_dr_no character(9) NOT NULL,
+    crime_id integer NOT NULL,
+    PRIMARY KEY (report_dr_no, crime_id)
 );
 
 CREATE TABLE IF NOT EXISTS public.report_premise
 (
-    "report_DR_NO" character(9) NOT NULL,
-    premise_id integer NOT NULL
+    report_dr_no character(9) NOT NULL,
+    premise_id integer NOT NULL,
+    PRIMARY KEY (report_dr_no)
 );
 
 CREATE TABLE IF NOT EXISTS public.report_weapon
 (
-    "report_DR_NO" character(9) NOT NULL,
-    weapon_id integer NOT NULL
+    report_dr_no character(9) NOT NULL,
+    weapon_id integer NOT NULL,
+    PRIMARY KEY (report_dr_no)
 );
 
 CREATE TABLE IF NOT EXISTS public.report_mocode
 (
-    "report_DR_NO" character(9) NOT NULL,
-    mocode_id integer NOT NULL
+    report_dr_no character(9) NOT NULL,
+    mocode_id integer NOT NULL,
+    PRIMARY KEY (report_dr_no, mocode_id)
 );
 
 CREATE TABLE IF NOT EXISTS public.report_status
 (
-    "report_DR_NO" character(9) NOT NULL,
-    status_id integer NOT NULL
+    report_dr_no character(9) NOT NULL,
+    status_id character(2) NOT NULL,
+    PRIMARY KEY (report_dr_no)
 );
 
 CREATE TABLE IF NOT EXISTS public.report_district
 (
-    "report_DR_NO" character(9) NOT NULL,
-    district_id integer NOT NULL
+    report_dr_no character(9) NOT NULL,
+    district_id integer NOT NULL,
+    PRIMARY KEY (report_dr_no)
 );
 
 ALTER TABLE IF EXISTS public.report_area
-    ADD FOREIGN KEY ("report_DR_NO")
-    REFERENCES public.report ("DR_NO") MATCH SIMPLE
+    ADD FOREIGN KEY (report_dr_no)
+    REFERENCES public.report (dr_no) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
@@ -126,8 +126,8 @@ ALTER TABLE IF EXISTS public.report_area
 
 
 ALTER TABLE IF EXISTS public.report_crime
-    ADD FOREIGN KEY ("report_DR_NO")
-    REFERENCES public.report ("DR_NO") MATCH SIMPLE
+    ADD FOREIGN KEY (report_dr_no)
+    REFERENCES public.report (dr_no) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
@@ -142,8 +142,8 @@ ALTER TABLE IF EXISTS public.report_crime
 
 
 ALTER TABLE IF EXISTS public.report_premise
-    ADD FOREIGN KEY ("report_DR_NO")
-    REFERENCES public.report ("DR_NO") MATCH SIMPLE
+    ADD FOREIGN KEY (report_dr_no)
+    REFERENCES public.report (dr_no) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
@@ -158,8 +158,8 @@ ALTER TABLE IF EXISTS public.report_premise
 
 
 ALTER TABLE IF EXISTS public.report_weapon
-    ADD FOREIGN KEY ("report_DR_NO")
-    REFERENCES public.report ("DR_NO") MATCH SIMPLE
+    ADD FOREIGN KEY (report_dr_no)
+    REFERENCES public.report (dr_no) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
@@ -174,8 +174,8 @@ ALTER TABLE IF EXISTS public.report_weapon
 
 
 ALTER TABLE IF EXISTS public.report_mocode
-    ADD FOREIGN KEY ("report_DR_NO")
-    REFERENCES public.report ("DR_NO") MATCH SIMPLE
+    ADD FOREIGN KEY (report_dr_no)
+    REFERENCES public.report (dr_no) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
@@ -190,8 +190,8 @@ ALTER TABLE IF EXISTS public.report_mocode
 
 
 ALTER TABLE IF EXISTS public.report_status
-    ADD FOREIGN KEY ("report_DR_NO")
-    REFERENCES public.report ("DR_NO") MATCH SIMPLE
+    ADD FOREIGN KEY (report_dr_no)
+    REFERENCES public.report (dr_no) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
@@ -206,16 +206,8 @@ ALTER TABLE IF EXISTS public.report_status
 
 
 ALTER TABLE IF EXISTS public.report_district
-    ADD FOREIGN KEY ("report_DR_NO")
-    REFERENCES public.report ("DR_NO") MATCH SIMPLE
-    ON UPDATE NO ACTION
-    ON DELETE NO ACTION
-    NOT VALID;
-
-
-ALTER TABLE IF EXISTS public.report_district
-    ADD FOREIGN KEY (district_id)
-    REFERENCES public.district (id) MATCH SIMPLE
+    ADD FOREIGN KEY (report_dr_no)
+    REFERENCES public.report (dr_no) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
