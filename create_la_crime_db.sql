@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS public.report_crime
 (
     report_dr_no character(9) NOT NULL,
     crime_id integer NOT NULL,
+    category_code integer NOT NULL,
     PRIMARY KEY (report_dr_no, crime_id)
 );
 

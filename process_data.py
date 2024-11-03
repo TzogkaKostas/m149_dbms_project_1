@@ -1,6 +1,7 @@
 import pandas as pd
 import psycopg2
 from numpy import nan
+import sys
 
 def insert_data_part_1(dataframe):
     df_columns = ["DR_NO",
@@ -63,17 +64,19 @@ def insert_data_part_4_a(df):
     cursor.executemany(insert_query, data)
 
 def insert_data_part_4_b(df):
-    crimes0 = df[['DR_NO', 'Crm Cd']]
-    crimes1 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 1']})
-    crimes2 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 2']})
-    crimes3 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 3']})
-    crimes4 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 4']})
-    all_crimes = pd.concat([crimes0, crimes1, crimes2, crimes3, crimes4], ignore_index=True)
+    # We assume that 'Crm Cd' is always equal to 'Crm Cd 1'
+    crimes1 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 1'], 'category_code': 1 })
+    crimes2 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 2'], 'category_code': 2 })
+    crimes3 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 3'], 'category_code': 3 })
+    crimes4 = pd.DataFrame({'DR_NO': df['DR_NO'], 'Crm Cd': df['Crm Cd 4'], 'category_code': 4 })
+    all_crimes = pd.concat([crimes1, crimes2, crimes3, crimes4], ignore_index=True)
 
-    data = all_crimes[all_crimes['Crm Cd'].notna()].drop_duplicates(subset=['DR_NO', 'Crm Cd']).values
+    # data = all_crimes[all_crimes['Crm Cd'].notna()].drop_duplicates(subset=['DR_NO', 'Crm Cd']).values
+    data = all_crimes[all_crimes['Crm Cd'].notna()].values
 
-    insert_query = "INSERT INTO report_crime" + " VALUES (%s, %s)"
+    insert_query = "INSERT INTO report_crime" + " VALUES (%s, %s, %s)"
     cursor.executemany(insert_query, data)
+
 
 def insert_data_part_4(df):
     insert_data_part_4_a(df)
@@ -89,10 +92,25 @@ def insert_data_part_5(df):
 
     cursor.executemany(insert_query, data)
 
-file_name = "Crime_Data_from_2020_to_Present_20241027.csv"
-file_path = "../data_project_1/" + file_name
-# file_path = "./temp.csv"
-# file_path = "./temp10000.csv"
+def get_data_file():
+    folder_name = "../data_project_1/"
+    file_name = "Crime_Data_from_2020_to_Present_20241027.csv"
+    file_path = folder_name + file_name
+    file_path_100 = folder_name + "temp_100.csv"
+    file_path_10000 = folder_name + "temp_10000.csv"
+
+    files = [file_path, file_path_100, file_path_10000]
+
+    selected_file = file_path_10000
+
+    if (len(sys.argv) > 1):
+        selected_file = files[int(sys.argv[1])]
+
+    return selected_file
+
+
+data_file = get_data_file()
+print(data_file)
 
 conn = psycopg2.connect(database="LA_crime_db",
                         host="localhost",
@@ -101,7 +119,7 @@ conn = psycopg2.connect(database="LA_crime_db",
                         port="5432")
 cursor = conn.cursor()
 
-df = pd.read_csv(file_path, converters={'TIME OCC': str})
+df = pd.read_csv(data_file, converters={'TIME OCC': str})
 # all_columns = ['DR_NO', 'Date Rptd', 'DATE OCC', 'TIME OCC', 'AREA', 'AREA NAME',
 #                 'Rpt Dist No', 'Part 1-2', 'Crm Cd', 'Crm Cd Desc', 'Mocodes',
 #                 'Vict Age', 'Vict Sex', 'Vict Descent', 'Premis Cd', 'Premis Desc',
