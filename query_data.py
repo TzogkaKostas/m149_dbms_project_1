@@ -13,14 +13,15 @@ conn = psycopg2.connect(database="LA_crime_db",
 
 cursor = conn.cursor()
 
-cursor.execute("SELECT * FROM area;")
+query = \
+'''
+select 
+    *
+from 
+    area;
+'''
 
-res = cursor.fetchall()
-
-print(res)
-
-
-cursor.execute("SELECT * FROM report;")
+cursor.execute(query)
 
 res = cursor.fetchall()
 

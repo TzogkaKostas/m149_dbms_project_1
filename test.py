@@ -1,52 +1,50 @@
 import pandas as pd
 from numpy import nan
-
-file_name = "Crime_Data_from_2020_to_Present_20241027.csv"
-file_path = "../data_project_1/" + file_name
-# file_path = "./temp.csv"
-file_path = "./temp10000.csv"
+import sys
 
 
-df = pd.read_csv(file_path)
+def get_data_file():
+    folder_name = "../data_project_1/"
+    file_name = "Crime_Data_from_2020_to_Present_20241027.csv"
+    file_path = folder_name + file_name
+    file_path_100 = folder_name + "temp_100.csv"
+    file_path_10000 = folder_name + "temp_10000.csv"
+
+    files = [file_path, file_path_100, file_path_10000]
+
+    selected_file = file_path_100
+
+    if (len(sys.argv) > 1):
+        selected_file = files[int(sys.argv[1])]
+
+    return selected_file
+
+
+data_file = get_data_file()
+
+
+df = pd.read_csv(data_file)
 
 df = df.replace(float('nan'), None)
 
 print(df.dtypes)
-print(df.iloc[0])
+# print(df.iloc[0])
 print("\n"*10)
 
-df = df[df['Mocodes'].notna()]
 
-df['Mocodes'] = df['Mocodes'].str.split()
-exploded_df = df.explode('Mocodes')
-data = exploded_df[['DR_NO', 'Mocodes']].values
-
-# print(data)
-
-for index, row in exploded_df.iterrows():
-    mocodes = row['Mocodes']
-    if mocodes and len(mocodes) != 4:
-        print(row)
-
-
+print(df.iloc[0][['DR_NO', 'Crm Cd', 'Crm Cd 1', 'Crm Cd 2']])
+print(df.iloc[1][['DR_NO', 'Crm Cd', 'Crm Cd 1', 'Crm Cd 2']])
 exit()
 
-i = 0
-data = []
+
 for index, row in df.iterrows():
-    dr_no = row['DR_NO']
-    mocodes = row['Mocodes']
-
-    if mocodes == None:
-        continue
-
-    for mocode in mocodes.split():
-        print(dr_no, mocode)
-        data.append([dr_no, mocode])
-
-
-print(data)
-
+    entry = row['Crm Cd']
+    entry1 = row['Crm Cd 1']
+    if entry != entry1:
+        print(row)
+        print(entry)
+        print(entry1)
+        # break
 
 
 # print(df.iloc[196651])
