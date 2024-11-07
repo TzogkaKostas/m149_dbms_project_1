@@ -93,7 +93,7 @@ def insert_data_part_5(df):
     cursor.executemany(insert_query, data)
 
 def get_data_file():
-    folder_name = "../data_project_1/"
+    folder_name = "../../data_project_1/"
     file_name = "Crime_Data_from_2020_to_Present_20241027.csv"
     file_path = folder_name + file_name
     file_path_100 = folder_name + "temp_100.csv"
