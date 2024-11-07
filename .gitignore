@@ -1,1 +1,5 @@
 temp*.csv
+*pyc
+web_application/LA_crimes/LA_crimes/__pycache__/settings.cpython-38.pyc
+web_application/LA_crimes/querying/__pycache__/urls.cpython-38.pyc
+web_application/LA_crimes/querying/__pycache__/views.cpython-38.pyc
