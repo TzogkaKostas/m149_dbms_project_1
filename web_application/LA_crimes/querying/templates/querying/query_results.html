@@ -5,7 +5,12 @@
     <title>LA crimes</title>
 </head>
 <body>
-    <h1>LA crimes</h1>
+    <h1>LA-CRIME</h1>
+
+    </br>
+    <a href="{% url 'query_view' %}">Go back to query page</a>
+    </br>
+    <a href="{% url 'main_view' %}">Go back to main page</a>
 
     {% if results %}
         <h2>Query Results</h2>
@@ -26,5 +31,7 @@
             </tbody>
         </table>
     {% endif %}
+
+
 </body>
 </html>

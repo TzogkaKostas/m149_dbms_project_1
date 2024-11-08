@@ -43,16 +43,6 @@ class Status(models.Model):
 	def __str__(self):
 		return f"(id='{self.id}', description='{self.description}')"
 
-
-class Area(models.Model):
-	id = models.IntegerField(primary_key=True)
-	name = models.CharField(max_length=255)
-
-	class Meta:
-		db_table = '"area"'
-
-	def __str__(self):
-		return f"(id={self.id}, name='{self.name}')"
 	
 
 class Report(models.Model):
