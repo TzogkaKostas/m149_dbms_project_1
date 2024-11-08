@@ -4,6 +4,7 @@ from .forms import QueryForm, ReportForm
 
 
 def execute_query(query_id, params):
+	print("query_id", query_id)
 	if query_id == 1:
 		results = Area.objects.all()
 	else:

@@ -4,6 +4,8 @@ from .models import Report
 
 class QueryForm(forms.Form):
 	query_choices = [(key, f"Query {key}") for key in range(1, 13 + 1)]
+	query_choices = [(0, "Query by area")] + query_choices
+	print(query_choices)
 	query_id = forms.ChoiceField(choices=query_choices, label="Select Query")
 	
 	param1 = forms.CharField(required=False, label="Parameter 1")
