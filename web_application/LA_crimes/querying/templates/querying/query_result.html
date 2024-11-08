@@ -1,0 +1,31 @@
+<!-- reports/templates/querying/query.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LA Crime reports</title>
+</head>
+<body>
+    <h1>LA Crime reports</h1>
+
+    {% if results %}
+        <h2>Query Results</h2>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for area in results %}
+                    <tr>
+                        <td>{{ area.id }}</td>
+                        <td>{{ area.name }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</body>
+</html>

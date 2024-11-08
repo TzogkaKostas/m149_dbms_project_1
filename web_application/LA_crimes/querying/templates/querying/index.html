@@ -1,0 +1,9 @@
+{% if areas %}
+    <ul>
+    {% for area in areas %}
+        <li><a href="/querying/{{ area.id }}/">{{ area.name }}</a></li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No area are available.</p>
+{% endif %}

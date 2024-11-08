@@ -10,7 +10,7 @@ class Area(models.Model):
 		db_table = '"area"'
 
 	def __str__(self):
-		return f"(id={self.id}, name2='{self.name}')"
+		return f"(id={self.id}, name='{self.name}')"
 
 class Premise(models.Model):
 	id = models.IntegerField(primary_key=True)
