@@ -30,6 +30,14 @@ def execute_query(query_id, params):
 
 	return results
 
+def get_result_html(query_id):
+	if query_id == 1:
+		html = 'querying/query_results.html'
+	else:
+		html = 'querying/query_results.html'
+
+	return html
+
 def query_view(request):
 	results = None
 	query_id = None
@@ -38,17 +46,15 @@ def query_view(request):
 		form = QueryForm(request.POST)
 		
 		if form.is_valid():
-			query_id = form.cleaned_data['query_id']
+			query_id = int(form.cleaned_data['query_id'])
 	
 			params = form.get_params()  
-			results = execute_query(int(query_id), params) 
-		return render(request, 'querying/query_result.html', {'form': form, 'query_id': query_id, 'results': results})
+			results = execute_query(query_id, params) 
 
+		html_file = get_result_html(query_id) 
 	else:
 		form = QueryForm()
-		return render(request, 'querying/query.html', {'form': form, 'query_id': query_id, 'results': results})
+		html_file = 'querying/query_form.html'
 
-	print("query_id: ", query_id)
-	print('results', results)
 
-	return render(request, 'querying/query.html', {'form': form, 'query_id': query_id, 'results': results})
+	return render(request, html_file, {'form': form, 'query_id': query_id, 'results': results})
