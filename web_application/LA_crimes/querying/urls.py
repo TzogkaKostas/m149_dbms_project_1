@@ -1,8 +1,9 @@
 from django.urls import path
 
-from . import query_view
+from . import views
 
 urlpatterns = [
-    # path("", views.index, name="index"),
-    path('query/', query_view.query_view, name='query_view'),
+	path('', views.main_view, name='main_view'),
+	path('query/', views.query_view, name='query_view'),
+	path('insert_report/', views.insert_report_view, name='insert_report_view'),
 ]

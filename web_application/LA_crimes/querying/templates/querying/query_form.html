@@ -1,27 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>LA crimes</title>
+	<meta charset="UTF-8">
+	<title>LA crimes</title>
 </head>
 <body>
-    <h1>LA crimes</h1>
-    <form method="post">
-        {% csrf_token %}
-        
-        {{ form.query_id.label_tag }} {{ form.query_id }}
-        
-        <div>
-            {{ form.param1.label_tag }} {{ form.param1 }}
-        </div>
-        <div>
-            {{ form.param2.label_tag }} {{ form.param2 }}
-        </div>
-        <div>
-            {{ form.param3.label_tag }} {{ form.param3 }}
-        </div>
+	<h1>LA crimes</h1>
+	<form method="post">
+		{% csrf_token %}
+		
+		{{ form.query_id.label_tag }} {{ form.query_id }}
+		
+		<div>
+			{{ form.param1.label_tag }} {{ form.param1 }}
+		</div>
+		<div>
+			{{ form.param2.label_tag }} {{ form.param2 }}
+		</div>
+		<div>
+			{{ form.param3.label_tag }} {{ form.param3 }}
+		</div>
 
-        <button type="submit">Run Query</button>
-    </form>
+		<button type="submit">Run Query</button>
+		
+		</br></br></br></br></br></br>
+		<a href="{% url 'main_view' %}">Go back to main page</a>
+	</form>
 </body>
 </html>
