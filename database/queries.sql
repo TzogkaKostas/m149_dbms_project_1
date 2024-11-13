@@ -5,7 +5,7 @@ from
 	report as r 
 	join report_crime as r_c on r.dr_no = r_c.report_dr_no
 	
-WHERE
+where
 	r_c.category_code = 1 and (time_occ BETWEEN '18:00:00' AND '22:00:00')
 group by crime_id
 order by num_reports desc
@@ -23,50 +23,80 @@ order by r.date_occ;
 
 
 -- query 3
-SELECT 
+select 
     outer_query.area_id,
     outer_query.crime_id,
     outer_query.num_crimes
-FROM (
-    SELECT 
+from (
+    select 
         r_a.area_id,
         r_c.crime_id,
-        COUNT(*) AS num_crimes
-    FROM 
-        report AS r
-        JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
-        JOIN report_crime AS r_c ON r.dr_no = r_c.report_dr_no
-	WHERE
+        COUNT(*) as num_crimes
+    from 
+        report as r
+        join report_area as r_a on r.dr_no = r_a.report_dr_no
+        join report_crime as r_c on r.dr_no = r_c.report_dr_no
+	where
 		r.date_occ = '2020-01-01 00:00:00'
-    GROUP BY 
+    group by 
         r_a.area_id, r_c.crime_id
-) AS outer_query
-JOIN (
-    SELECT 
+) as outer_query
+join (
+    select 
         area_id,
-        MAX(num_crimes) AS max_crimes
-    FROM (
-        SELECT 
+        MAX(num_crimes) as max_crimes
+    from (
+        select 
             r_a.area_id,
             r_c.crime_id,
-            COUNT(*) AS num_crimes
-        FROM 
-            report AS r
-            JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
-            JOIN report_crime AS r_c ON r.dr_no = r_c.report_dr_no
-		WHERE
+            COUNT(*) as num_crimes
+        from 
+            report as r
+            join report_area as r_a on r.dr_no = r_a.report_dr_no
+            join report_crime as r_c on r.dr_no = r_c.report_dr_no
+		where
 			r.date_occ = '2020-01-01 00:00:00'
-        GROUP BY 
+        group by 
             r_a.area_id, r_c.crime_id
     )
-    GROUP BY area_id
-) AS inner_query
-ON outer_query.area_id = inner_query.area_id 
-   AND outer_query.num_crimes = inner_query.max_crimes
+    group by area_id
+) as inner_query
+on outer_query.area_id = inner_query.area_id 
+   and outer_query.num_crimes = inner_query.max_crimes
 order by outer_query.area_id desc
 
 
 -- query 4
+select 
+	DATE_TRUNC('hour', r.time_occ) as hours,
+	count(*) as reports_per_hour
+from 
+	report as r
+	join report_crime as r_c on r.dr_no = r_c.report_dr_no
+where 
+	r.date_occ between '2020-01-01' and '2024-01-01'
+group by 
+	DATE_TRUNC('hour', r.time_occ)
+order by hours
+
+
+-- query 5
+-- Square is defined with 2 points
+-- bottom-left point: x1, y1
+-- top-right point: x2, y2
+-- Example points (3, 1) and (6, 4) 
+select 
+	r_c.crime_id, count(*) as num_crimes
+from
+	report_crime as r_c 
+	join report as r on r_c.report_dr_no = r.dr_no
+where
+	r_c.category_code = 1
+	and (r.longitude > -118.5 and  r.longitude < -118.2)
+	and (r.latitude > 34.0 and  r.longitude < 34.5)
+group by
+	r_c.crime_id
+order by r_c.crime_id
 
 
 -- DROP SCHEMA public CASCADE;
