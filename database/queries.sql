@@ -98,6 +98,42 @@ group by
 	r_c.crime_id
 order by r_c.crime_id
 
+-- query 6
+-- for areas
+select 
+	a.name,
+	DATE_TRUNC('day', r.date_rptd) as days,
+	count(r_c.crime_id) as num_crimes
+from
+	report as r
+	join report_area as r_a on r.dr_no = r_a.report_dr_no
+	join report_crime as r_c on r.dr_no = r_c.report_dr_no
+	join area as a on a.id = r_a.area_id
+where 
+	r.date_rptd between '2020-01-01' and '2024-01-01'
+group by 
+	a.name, DATE_TRUNC('day', r.date_rptd)
+order by num_crimes desc
+LIMIT 5
+
+-- for districts
+select 
+	r_d.district_id,
+	DATE_TRUNC('day', r.date_rptd) as days,
+	count(r_c.crime_id) as num_crimes
+from
+	report as r
+	join report_district as r_d on r.dr_no = r_d.report_dr_no
+	join report_crime as r_c on r.dr_no = r_c.report_dr_no
+where 
+	r.date_rptd between '2020-01-01' and '2024-01-01'
+group by 
+	r_d.district_id, DATE_TRUNC('day', r.date_rptd)
+order by num_crimes desc
+LIMIT 5
+
+
+
 
 -- DROP SCHEMA public CASCADE;
 -- CREATE SCHEMA public;
