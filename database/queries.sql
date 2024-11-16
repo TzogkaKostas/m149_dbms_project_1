@@ -133,7 +133,55 @@ order by num_crimes desc
 LIMIT 5
 
 
+-- query 7 
+with most_reported_area as (
+	select
+		r_a.area_id
+	from
+		report as r
+		join report_area as r_a on r.dr_no = r_a.report_dr_no
+	where
+		r.date_rptd between '2020-01-01' and '2024-01-01'
+	group by
+		r_a.area_id
+	order by count(*) desc
+	LIMIT 1
+)
 
+
+select
+	distinct on (r_c1.crime_id, r_c2.crime_id)
+	r_c1.crime_id, r_c2.crime_id
+from
+	report_crime as r_c1, report_crime as r_c2
+	join report_area as r_a on r_c2.report_dr_no = r_a.report_dr_no
+where
+	r_c1.report_dr_no = r_c2.report_dr_no and
+	r_c1.crime_id < r_c2.crime_id and
+	r_a.area_id = (select r_a.area_id from most_reported_area)
+order by r_c1.crime_id, r_c2.crime_id
+
+
+-- query 8
+select 
+	crime1
+from
+(
+	select
+		distinct on (r_c1.crime_id, r_c2.crime_id)
+		r_c1.crime_id as crime1, r_c2.crime_id as crime2,
+		count(*) as num_crimes
+	from
+		report_crime as r_c1, report_crime as r_c2
+	where
+		r_c1.report_dr_no = r_c2.report_dr_no and
+		r_c1.crime_id < r_c2.crime_id
+		and r_c2.crime_id = 998
+	group by r_c1.crime_id, r_c2.crime_id
+)
+order by num_crimes desc
+OFFSET 1
+LIMIT 1
 
 -- DROP SCHEMA public CASCADE;
 -- CREATE SCHEMA public;
