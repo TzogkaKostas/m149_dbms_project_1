@@ -183,5 +183,45 @@ order by num_crimes desc
 OFFSET 1
 LIMIT 1
 
+
+-- query 9
+with weapons_per_age_group as (
+	select 
+		width_bucket(r.victim_age, 0, 100, 20) as age_group,
+		r_w.weapon_id,
+		count(*) as num_weapons
+	from
+		report as r
+		join report_weapon r_w on r.dr_no = r_w.report_dr_no
+	where
+		victim_age>=0
+	group by
+		width_bucket(r.victim_age, 0, 100, 20), r_w.weapon_id
+	order by
+		width_bucket(r.victim_age, 0, 100, 20), num_weapons desc
+)
+
+
+
+select 
+	concat(outer_query.age_group * 5, ' <= x < ', outer_query.age_group * 5) as age_group,
+    outer_query.weapon_id,
+    outer_query.num_weapons
+from ( 
+	select * from weapons_per_age_group
+) as outer_query
+join (
+    select 
+		age_group,
+		max(num_weapons) as max_num_weapons
+    from (
+        select * from weapons_per_age_group
+	)
+    group by age_group
+) as inner_query
+on outer_query.age_group = inner_query.age_group 
+   and outer_query.num_weapons = inner_query.max_num_weapons
+order by outer_query.age_group
+
 -- DROP SCHEMA public CASCADE;
 -- CREATE SCHEMA public;

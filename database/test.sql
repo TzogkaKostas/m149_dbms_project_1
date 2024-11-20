@@ -1,115 +1,137 @@
-select 
-	*
-from
-	crime as c1
-	join crime as c2 on c1.id = c2.id
-where c1.id and c2.id in
-(	
+
+with weapons_per_age_group as (
 	select 
-		r_c.crime_id
-	from
-		report_crime as r_c
-		join report_area as r_a on r_c.report_dr_no = r_a.report_dr_no
-	where r_a.area_id = (
-		select
-			r_a.area_id
-		from
-			report as r
-			join report_area as r_a on r.dr_no = r_a.report_dr_no
-		group by
-			r_a.area_id
-		order by count(*) desc
-		LIMIT 1
-	)
-)
-
-
-
-SELECT *
-FROM report_crime AS r_c
-WHERE r_c.area_id = (
-    SELECT r_a.area_id
-    FROM report AS r
-    JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
-    GROUP BY r_a.area_id
-    ORDER BY COUNT(*) DESC
-    LIMIT 1
-);
-
-
-with top_area_crimes as (
-    select 
-        r_c.crime_id
-    from
-        report_crime as r_c
-        join report_area as r_a on r_c.report_dr_no = r_a.report_dr_no
-    where r_a.area_id = (
-        select
-            r_a.area_id
-        from
-            report as r
-            join report_area as r_a on r.dr_no = r_a.report_dr_no
-        group by
-            r_a.area_id
-        order by count(*) desc
-        LIMIT 1
-    )
-)
-
-
-selected
-
-select 
-	c1.id, c2.id
-from
-    crime as c1, crime as c2
-where 
-	c1.id < c2.id and
-    -- c1.id in (top_area_crimes) and
-    -- c2.id in (top_area_crimes)
-	
-    c1.id in (select crime_id from top_area_crimes) and
-    c2.id in (select crime_id from top_area_crimes)
-order by c1.id, c2.id;
-
-
-
-
-select
-	r_c.report_dr_no, count(r_c.crime_id)
-from
-	report_crime  as r_c
-group by r_c.report_dr_no
-order by count desc
-
-
-
-
-with most_reported_area as (
-	select
-		r_a.area_id
+		width_bucket(r.victim_age, 0, 100, 20) as age_group,
+		r_w.weapon_id,
+		count(*) as num_weapons
 	from
 		report as r
-		join report_area as r_a on r.dr_no = r_a.report_dr_no
+		join report_weapon r_w on r.dr_no = r_w.report_dr_no
 	where
-		r.date_rptd between '2020-01-01' and '2024-01-01'
+		victim_age>=0
 	group by
-		r_a.area_id
-	order by count(*) desc
-	LIMIT 1
+		width_bucket(r.victim_age, 0, 100, 20), r_w.weapon_id
+	order by
+		width_bucket(r.victim_age, 0, 100, 20), num_weapons desc
 )
 
 
+
+select 
+	concat(outer_query.age_group * 5, ' <= x < ', outer_query.age_group * 5) as age_group,
+    outer_query.weapon_id,
+    outer_query.num_weapons
+from ( 
+	select * from weapons_per_age_group
+) as outer_query
+join (
+    select 
+		age_group,
+		max(num_weapons) as max_num_weapons
+    from (
+        select * from weapons_per_age_group
+	)
+    group by age_group
+) as inner_query
+on outer_query.age_group = inner_query.age_group 
+   and outer_query.num_weapons = inner_query.max_num_weapons
+order by outer_query.age_group
+
+
 select
-	distinct on (r_c1.crime_id, r_c2.crime_id)
-	r_c1.crime_id, r_c2.crime_id
+	age_group,
+	max(num_weapons) as max_num_weapons
 from
-	report_crime as r_c1, report_crime as r_c2
-	join report_area as r_a on r_c2.report_dr_no = r_a.report_dr_no
+(
+	select 
+		concat((width_bucket(r.victim_age, 0, 100, 20) - 1) * 5,
+				' <= x < ', 
+				(width_bucket(r.victim_age, 0, 100, 20) * 5)) as age_group,
+		r_w.weapon_id,
+		count(*) as num_weapons
+	from
+		report as r
+		join report_weapon r_w on r.dr_no = r_w.report_dr_no
+	where
+		victim_age>=0
+	group by
+		width_bucket(r.victim_age, 0, 100, 20), r_w.weapon_id
+	order by
+		width_bucket(r.victim_age, 0, 100, 20), num_weapons desc
+) as inner_query
+group by
+	age_group
+order by
+	age_group
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+select
+	*
+from
+	report as r
+	join report_weapon r_w on r.dr_no = r_w.report_dr_no
 where
-	r_c1.report_dr_no = r_c2.report_dr_no and
-	r_c1.crime_id < r_c2.crime_id and
-	r_a.area_id = (select r_a.area_id from most_reported_area)
-order by r_c1.crime_id, r_c2.crime_id
+	victim_age>=0 and victim_age<5
+order by 
+	weapon_id
 
 
+select
+	-- r.*,
+	r_w.weapon_id,
+	count(r_w.weapon_id) as num_weapons
+from
+	report as r
+	join report_weapon r_w on r.dr_no = r_w.report_dr_no
+where
+	victim_age>=0 and victim_age<5
+group by
+	r_w.weapon_id
+order by r_w.weapon_id
+
+
+SELECT
+	r.victim_age,
+	width_bucket(r.victim_age, 0, 100, 20) AS bucket, -- 20 buckets from 0 to 100 (5 years each)
+	CONCAT((width_bucket(r.victim_age, 0, 100, 20) - 1) * 5, '-', (width_bucket(r.victim_age, 0, 100, 20) * 5 - 1)) AS age_group,
+	rw.weapon_id
+FROM
+	report AS r
+JOIN
+	report_weapon AS rw ON r.dr_no = rw.report_dr_no
+
+
+
+SELECT 
+    width_bucket(victim_age, 0, 100, 20) AS bucket,
+    r_w.weapon_id,
+    COUNT(r_w.weapon_id) AS num_weapons,
+    COUNT(r.victim_age) AS bucket_count
+FROM
+    report AS r
+JOIN
+    report_weapon AS r_w ON r.dr_no = r_w.report_dr_no
+WHERE
+    victim_age >= 0
+GROUP BY
+    width_bucket(victim_age, 0, 100, 20), r_w.weapon_id
+ORDER BY
+    width_bucket(victim_age, 0, 100, 20);
