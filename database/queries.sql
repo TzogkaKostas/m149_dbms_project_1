@@ -223,5 +223,25 @@ on outer_query.age_group = inner_query.age_group
    and outer_query.num_weapons = inner_query.max_num_weapons
 order by outer_query.age_group
 
+
+-- query 10
+SELECT 
+	area_id, max(no_crime) as diff_without_crime
+FROM (
+	SELECT
+		area_id,
+		LEAD(date_time) OVER (PARTITION BY area_id ORDER BY date_time) - date_time AS no_crime
+	FROM (
+	    SELECT
+	        ra.area_id,
+	        (r.date_occ + r.time_occ) AS date_time
+	    FROM
+	        report r
+	    JOIN
+	        report_area ra ON r.dr_no = ra.report_dr_no
+		)
+)
+GROUP BY area_id
+
 -- DROP SCHEMA public CASCADE;
 -- CREATE SCHEMA public;
