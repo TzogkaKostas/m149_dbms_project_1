@@ -74,13 +74,19 @@ def execute_query(query_id, params):
 			columns = ['age_group', 'weapon_id', 'num_weapons']
 			cursor.execute(QUERIES[10])
 			results = cursor.fetchall()
-		elif query_id == 11: # query 10
-			columns = ['crime_id', 'num_reports']
-			cursor.execute(QUERIES[11], ['18:00:00', '22:00:00'])
+		elif query_id == 11: # query 10a
+			columns = ['area_id', 'diff_without_time']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[11], [params[0]])
+			else:
+				cursor.execute(QUERIES[11], [510])
 			results = cursor.fetchall()
 		elif query_id == 12: # query 10b
-			columns = ['crime_id', 'num_reports']
-			cursor.execute(QUERIES[12], ['18:00:00', '22:00:00'])
+			columns = ['district_id', 'diff_without_time']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[12], [params[0]])
+			else:
+				cursor.execute(QUERIES[12], [510])
 			results = cursor.fetchall()
 		elif query_id == 13: # query 11
 			columns = ['crime_id', 'num_reports']
@@ -309,7 +315,7 @@ QUERIES = {
 		ORDER BY
 			WIDTH_BUCKET(r.victim_age, 0, 100, 20), num_weapons DESC
 	)
-	
+
 	SELECT 
 		CONCAT(outer_query.age_group * 5, ' <= x < ', outer_query.age_group * 5) AS age_group,
 		outer_query.weapon_id,
@@ -344,8 +350,10 @@ QUERIES = {
 				(r.date_occ + r.time_occ) AS date_time
 			FROM
 				report as r
-			JOIN
-				report_area as r_a ON r.dr_no = r_a.report_dr_no
+				JOIN report_area as r_a ON r.dr_no = r_a.report_dr_no
+				JOIN report_crime as r_c ON r.dr_no = r_c.report_dr_no
+			WHERE
+				r_c.crime_id = %s
 		)
 	)
 	GROUP BY area_id
@@ -367,8 +375,10 @@ QUERIES = {
 				(r.date_occ + r.time_occ) AS date_time
 			FROM
 				report as r
-			JOIN
-				report_district as r_d ON r.dr_no = r_d.report_dr_no
+				JOIN report_district as r_d ON r.dr_no = r_d.report_dr_no
+				JOIN report_crime as r_c ON r.dr_no = r_c.report_dr_no
+			WHERE
+				r_c.crime_id = 510
 		)
 	)
 	GROUP BY district_id

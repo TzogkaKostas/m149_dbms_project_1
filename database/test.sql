@@ -1,32 +1,22 @@
-
-
-
-
-WITH crime_times AS (
-    SELECT
-        ra.area_id,
-        (r.date_occ + r.time_occ) AS crime_date
-    FROM
-        report r
-    JOIN
-        report_area ra ON r.dr_no = ra.report_dr_no
+SELECT 
+	area_id, MAX(no_crime) AS diff_without_crime
+FROM (
+	SELECT
+		area_id,
+		LEAD(date_time) OVER (PARTITION BY area_id ORDER BY date_time) - date_time AS no_crime
+	FROM (
+		SELECT
+			r_a.area_id,
+			(r.date_occ + r.time_occ) AS date_time
+		FROM
+			report as r
+			JOIN report_area as r_a ON r.dr_no = r_a.report_dr_no
+			JOIN report_crime as r_c ON r.dr_no = r_c.report_dr_no
+		WHERE
+			r_c.crime_id = 510
+	)
 )
-,
-gaps AS (
-    SELECT
-        area_id,
-        crime_date AS start_time,
-        LEAD(crime_date) OVER (PARTITION BY area_id ORDER BY crime_date) AS end_time,
-        LEAD(crime_date) OVER (PARTITION BY area_id ORDER BY crime_date) - crime_date AS gap
-    FROM
-        crime_times
-)
-SELECT
-    area_id,
-    start_time,
-    end_time,
-    gap
-FROM
-    gaps
-order by area desc;
-
+GROUP BY area_id
+HAVING COUNT(*)>1
+ORDER BY diff_without_crime desc
+LIMIT 1;

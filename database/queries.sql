@@ -144,7 +144,7 @@ WITH most_reported_area AS (
 )
 SELECT
 	DISTINCT ON (r_c1.crime_id, r_c2.crime_id)
-	r_c1.crime_id, r_c2.crime_id
+	r_c1.crime_id as crime1, r_c2.crime_id as crime2
 FROM
 	report_crime AS r_c1, report_crime AS r_c2
 	JOIN report_area AS r_a ON r_c2.report_dr_no = r_a.report_dr_no
@@ -228,8 +228,10 @@ FROM (
 			(r.date_occ + r.time_occ) AS date_time
 		FROM
 			report as r
-		JOIN
-			report_area as r_a ON r.dr_no = r_a.report_dr_no
+			JOIN report_area as r_a ON r.dr_no = r_a.report_dr_no
+			JOIN report_crime as r_c ON r.dr_no = r_c.report_dr_no
+		WHERE
+			r_c.crime_id = 510
 	)
 )
 GROUP BY area_id
@@ -250,8 +252,10 @@ FROM (
 			(r.date_occ + r.time_occ) AS date_time
 		FROM
 			report as r
-		JOIN
-			report_district as r_d ON r.dr_no = r_d.report_dr_no
+			JOIN report_district as r_d ON r.dr_no = r_d.report_dr_no
+			JOIN report_crime as r_c ON r.dr_no = r_c.report_dr_no
+		WHERE
+			r_c.crime_id = 510
 	)
 )
 GROUP BY district_id
