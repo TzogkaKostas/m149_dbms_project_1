@@ -378,7 +378,7 @@ QUERIES = {
 				JOIN report_district as r_d ON r.dr_no = r_d.report_dr_no
 				JOIN report_crime as r_c ON r.dr_no = r_c.report_dr_no
 			WHERE
-				r_c.crime_id = 510
+				r_c.crime_id = %s
 		)
 	)
 	GROUP BY district_id
