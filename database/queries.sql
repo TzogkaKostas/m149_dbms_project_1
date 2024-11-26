@@ -97,7 +97,7 @@ ORDER BY r_c.crime_id;
 -- query 6
 -- for areas
 SELECT 
-	a.name,
+	a.name as area_name,
 	DATE_TRUNC('day', r.date_rptd) AS days,
 	COUNT(r_c.crime_id) AS num_crimes
 FROM

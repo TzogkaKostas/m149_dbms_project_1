@@ -13,7 +13,10 @@
     <a href="{% url 'main_view' %}">Go back to main page</a>
 
     {% if results %}
-        <h2>Query Results</h2>
+        <h2>Query Results for {{query_name}}</h2>
+        {% if query %}
+        <div>{{ query | safe }}</div>
+        {% endif %}
         <table border="1">
             <thead>
                 <tr>

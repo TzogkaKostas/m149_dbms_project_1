@@ -15,24 +15,26 @@ def get_result_html(query_id):
 def query_view(request):
 	results = None
 	columns = None
+	query = None
 	query_id = None
+	query_name = None
 
 	if request.method == 'POST':
 		form = QueryForm(request.POST)
 		
 		if form.is_valid():
 			query_id = int(form.cleaned_data['query_id'])
+			query_name = form.fields['query_id'].choices[query_id][1]
 	
 			params = form.get_params()  
-			results, columns = execute_query(query_id, params) 
+			results, columns, query = execute_query(query_id, params) 
 
 		html_file = get_result_html(query_id) 
 	else:
 		form = QueryForm()
 		html_file = 'querying/query_form.html'
 
-
-	return render(request, html_file, {'form': form, 'query_id': query_id, 'results': results, 'columns' : columns})
+	return render(request, html_file, {'form': form, 'query_name': query_name, 'results': results, 'columns' : columns, 'query': query})
 
 
 def insert_report_view(request):

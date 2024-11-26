@@ -1,77 +1,107 @@
 from django.db import connection
 
 def execute_query(query_id, params):
-    print("query_id", query_id)
-    columns = []
-    with connection.cursor() as cursor:
-        if query_id == 1:
-            columns = ['crime_id', 'num_reports']
-            # cursor.execute(QUERIES[1], ['18:00:00', '22:00:00'])
-            cursor.execute(QUERIES[1], [params[0], params[1]])
-            results = cursor.fetchall()
-        elif query_id == 2:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[2], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 3:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[3], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 4:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[4], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 5:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[5], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 6:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[6], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 7:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[7], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 8:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[8], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 9:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[9], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 10:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[10], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 11:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[11], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 12:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[12], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 13:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[13], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 14:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[14], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        elif query_id == 15:
-            columns = ['crime_id', 'num_reports']
-            cursor.execute(QUERIES[15], ['18:00:00', '22:00:00'])
-            results = cursor.fetchall()
-        else:
-            results = ['else']
-        
-        print(cursor.query)
+	print("query_id", query_id)
+	columns = []
+	query = "..."
+	with connection.cursor() as cursor:
+		if query_id == 1:
+			columns = ['crime_id', 'num_reports']
+			print(params)
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[1], [params[0], params[1]])
+			else:
+				cursor.execute(QUERIES[1], ['18:00:00', '22:00:00'])
+			results = cursor.fetchall()
+		elif query_id == 2:
+			columns = ['date_occ', 'num_reports']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[2], [params[0], params[1], params[2]])
+			else:
+				cursor.execute(QUERIES[2], [813, '18:00:00', '22:00:00'])
+			results = cursor.fetchall()
+		elif query_id == 3:
+			columns = ['area_id', 'crime_id', 'num_crimes']
+			# the same parameter is needed twice
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[3], [params[0], params[0]])
+			else:
+				cursor.execute(QUERIES[3], ['2020-01-01', '2020-01-01']) 
+			results = cursor.fetchall()
+		elif query_id == 4:
+			columns = ['hours', 'reports_per_hour']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[4], [params[0], params[1]])
+			else:
+				cursor.execute(QUERIES[4], ['2020-01-01', '2024-01-01'])			
+			results = cursor.fetchall()
+		elif query_id == 5:
+			columns = ['crime_id', 'num_crimes']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[5], [params[0], params[1], params[2], params[3]])
+			else:
+				cursor.execute(QUERIES[5], [-118.5, -118.2, 34.0, 34.5])
+			results = cursor.fetchall()
+		elif query_id == 6:
+			columns = ['area_name', 'days', 'num_crimes']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[6], [params[0], params[1]])
+			else:
+				cursor.execute(QUERIES[6], ['2020-01-01', '2024-01-01'])	
+			results = cursor.fetchall()
+		elif query_id == 7: # query 6b
+			columns = ['district_id', 'days', 'num_crimes']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[7], [params[0], params[1]])
+			else:
+				cursor.execute(QUERIES[7], ['2020-01-01', '2024-01-01'])	
+			results = cursor.fetchall()
+		elif query_id == 8: # query 7
+			columns = ['crime1', 'crime2']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[8], [params[0], params[1]])
+			else:
+				cursor.execute(QUERIES[8], ['2020-01-01', '2024-01-01'])
+			results = cursor.fetchall()
+		elif query_id == 9: # query 8
+			columns = ['crime1']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[9], [params[0]])
+			else:
+				cursor.execute(QUERIES[9], [998])
+			results = cursor.fetchall()
+		elif query_id == 10: # query 9
+			columns = ['age_group', 'weapon_id', 'num_weapons']
+			cursor.execute(QUERIES[10])
+			results = cursor.fetchall()
+		elif query_id == 11: # query 10
+			columns = ['crime_id', 'num_reports']
+			cursor.execute(QUERIES[11], ['18:00:00', '22:00:00'])
+			results = cursor.fetchall()
+		elif query_id == 12: # query 10b
+			columns = ['crime_id', 'num_reports']
+			cursor.execute(QUERIES[12], ['18:00:00', '22:00:00'])
+			results = cursor.fetchall()
+		elif query_id == 13: # query 11
+			columns = ['crime_id', 'num_reports']
+			cursor.execute(QUERIES[13], ['18:00:00', '22:00:00'])
+			results = cursor.fetchall()
+		elif query_id == 14: # query 12
+			columns = ['crime_id', 'num_reports']
+			cursor.execute(QUERIES[14], ['18:00:00', '22:00:00'])
+			results = cursor.fetchall()
+		elif query_id == 15: # query 13
+			columns = ['crime_id', 'num_reports']
+			cursor.execute(QUERIES[15], ['18:00:00', '22:00:00'])
+			results = cursor.fetchall()
+		else:
+			results = ['else']
+		
+		print(cursor.query)
 
+		query = cursor.query.decode('utf-8').replace('\n', '<br>').replace('\t', '&nbsp;' * 4)
 
-    return results, columns
+	return results, columns, query
 
 
 QUERIES = {
@@ -94,7 +124,7 @@ QUERIES = {
 		report AS r 
 		JOIN report_crime AS r_c ON r.dr_no = r_c.report_dr_no
 	WHERE 
-		r_c.category_code = 1 AND crime_id = 813 AND (time_occ BETWEEN '10:00:00' AND '22:00:00')
+		r_c.category_code = 1 AND crime_id = %s AND (time_occ BETWEEN %s AND %s)
 	GROUP BY r.date_occ
 	ORDER BY r.date_occ;
 	""",
@@ -114,7 +144,7 @@ QUERIES = {
 			JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
 			JOIN report_crime AS r_c ON r.dr_no = r_c.report_dr_no
 		WHERE
-			r.date_occ = '2020-01-01 00:00:00'
+			r.date_occ = %s
 		GROUP BY 
 			r_a.area_id, r_c.crime_id
 	) AS outer_query
@@ -132,7 +162,7 @@ QUERIES = {
 				JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
 				JOIN report_crime AS r_c ON r.dr_no = r_c.report_dr_no
 			WHERE
-				r.date_occ = '2020-01-01 00:00:00'
+				r.date_occ = %s
 			GROUP BY 
 				r_a.area_id, r_c.crime_id
 		)
@@ -151,13 +181,18 @@ QUERIES = {
 		report AS r
 		JOIN report_crime AS r_c ON r.dr_no = r_c.report_dr_no
 	WHERE 
-		r.date_occ BETWEEN '2020-01-01' AND '2024-01-01'
+		r.date_occ BETWEEN %s AND %s
 	GROUP BY 
 		DATE_TRUNC('hour', r.time_occ)
 	ORDER BY hours;
 	""",
 
 	5: """
+	-- query 5
+	-- Square is defined with 2 points
+	-- bottom-left point: x1, y1
+	-- top-right point: x2, y2
+	-- Example points (3, 1) and (6, 4)
 	SELECT 
 		r_c.crime_id, COUNT(*) AS num_crimes
 	FROM
@@ -165,14 +200,15 @@ QUERIES = {
 		JOIN report AS r ON r_c.report_dr_no = r.dr_no
 	WHERE
 		r_c.category_code = 1
-		AND (r.longitude > -118.5 AND  r.longitude < -118.2)
-		AND (r.latitude > 34.0 AND  r.longitude < 34.5)
+		AND (r.longitude > %s AND  r.longitude < %s)
+		AND (r.latitude > %s AND  r.longitude < %s)
 	GROUP BY
 		r_c.crime_id
 	ORDER BY r_c.crime_id;
 	""",
 
 	6: """
+	-- for areas
 	SELECT 
 		a.name,
 		DATE_TRUNC('day', r.date_rptd) AS days,
@@ -183,7 +219,7 @@ QUERIES = {
 		JOIN report_crime AS r_c ON r.dr_no = r_c.report_dr_no
 		JOIN area AS a ON a.id = r_a.area_id
 	WHERE 
-		r.date_rptd BETWEEN '2020-01-01' AND '2024-01-01'
+		r.date_rptd BETWEEN %s AND %s
 	GROUP BY 
 		a.name, DATE_TRUNC('day', r.date_rptd)
 	ORDER BY num_crimes DESC
@@ -191,6 +227,7 @@ QUERIES = {
 	""",
 
 	7: """
+	-- for districts
 	SELECT 
 		r_d.district_id,
 		DATE_TRUNC('day', r.date_rptd) AS days,
@@ -200,7 +237,7 @@ QUERIES = {
 		JOIN report_district AS r_d ON r.dr_no = r_d.report_dr_no
 		JOIN report_crime AS r_c ON r.dr_no = r_c.report_dr_no
 	WHERE 
-		r.date_rptd BETWEEN '2020-01-01' AND '2024-01-01'
+		r.date_rptd BETWEEN %s AND %s
 	GROUP BY 
 		r_d.district_id, DATE_TRUNC('day', r.date_rptd)
 	ORDER BY num_crimes DESC
@@ -215,7 +252,7 @@ QUERIES = {
 			report AS r
 			JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
 		WHERE
-			r.date_rptd BETWEEN '2020-01-01' AND '2024-01-01'
+			r.date_rptd BETWEEN %s AND %s
 		GROUP BY
 			r_a.area_id
 		ORDER BY COUNT(*) DESC
@@ -248,7 +285,7 @@ QUERIES = {
 		WHERE
 			r_c1.report_dr_no = r_c2.report_dr_no AND
 			r_c1.crime_id < r_c2.crime_id
-			AND r_c2.crime_id = 998
+			AND r_c2.crime_id = %s
 		GROUP BY r_c1.crime_id, r_c2.crime_id
 	)
 	ORDER BY num_crimes DESC
@@ -272,6 +309,7 @@ QUERIES = {
 		ORDER BY
 			WIDTH_BUCKET(r.victim_age, 0, 100, 20), num_weapons DESC
 	)
+	
 	SELECT 
 		CONCAT(outer_query.age_group * 5, ' <= x < ', outer_query.age_group * 5) AS age_group,
 		outer_query.weapon_id,
