@@ -215,7 +215,7 @@ ORDER BY outer_query.age_group;
 
 -- query 10
 
--- a
+-- for areas
 SELECT 
 	area_id, MAX(no_crime) AS diff_without_crime
 FROM (
@@ -237,7 +237,7 @@ HAVING COUNT(*)>1
 ORDER BY diff_without_crime desc
 LIMIT 1;
 
--- b
+-- for districts
 SELECT 
 	district_id, MAX(no_crime) AS diff_without_crime
 FROM (
@@ -258,6 +258,9 @@ GROUP BY district_id
 HAVING COUNT(*)>1
 ORDER BY diff_without_CRIME desc
 LIMIT 1;
+
+
+-- query 11
 
 -- DROP SCHEMA public CASCADE;
 -- CREATE SCHEMA public;

@@ -3,8 +3,13 @@ from django import forms
 from .models import Report
 
 class QueryForm(forms.Form):
-	query_choices = [(key, f"Query {key}") for key in range(1, 13 + 1)]
-	query_choices = [(0, "Query by area")] + query_choices
+	query_choices = [(0, "Query by area")]
+	query_choices += [(key, f"Query {key}") for key in range(1, 5 + 1)]
+	query_choices += [(6, f"Query 6a"), (7, f"Query 6b")]
+	query_choices += [(key, f"Query {key-1}") for key in range(8, 10 + 1)]
+	query_choices += [(11, f"Query 10a"), (12, f"Query 10b")]
+	query_choices += [(key, f"Query {key-2}") for key in range(13, 15 + 1)]
+
 	print(query_choices)
 	query_id = forms.ChoiceField(choices=query_choices, label="Select Query")
 	

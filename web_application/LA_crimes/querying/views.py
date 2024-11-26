@@ -1,16 +1,8 @@
 from django.shortcuts import render, redirect
 from .models import Area, Weapon
 from .forms import QueryForm, ReportForm
+from .queries import execute_query
 
-
-def execute_query(query_id, params):
-	print("query_id", query_id)
-	if query_id == 1:
-		results = Area.objects.all()
-	else:
-		results = Weapon.objects.all()
-
-	return results
 
 def get_result_html(query_id):
 	if query_id == 1:
@@ -22,6 +14,7 @@ def get_result_html(query_id):
 
 def query_view(request):
 	results = None
+	columns = None
 	query_id = None
 
 	if request.method == 'POST':
@@ -31,7 +24,7 @@ def query_view(request):
 			query_id = int(form.cleaned_data['query_id'])
 	
 			params = form.get_params()  
-			results = execute_query(query_id, params) 
+			results, columns = execute_query(query_id, params) 
 
 		html_file = get_result_html(query_id) 
 	else:
@@ -39,7 +32,7 @@ def query_view(request):
 		html_file = 'querying/query_form.html'
 
 
-	return render(request, html_file, {'form': form, 'query_id': query_id, 'results': results})
+	return render(request, html_file, {'form': form, 'query_id': query_id, 'results': results, 'columns' : columns})
 
 
 def insert_report_view(request):
@@ -57,4 +50,4 @@ def insert_report_view(request):
 
 
 def main_view(request):
-    return render(request, 'querying/index.html')
+	return render(request, 'querying/index.html')
