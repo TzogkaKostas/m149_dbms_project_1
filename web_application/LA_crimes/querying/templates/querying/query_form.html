@@ -9,6 +9,7 @@
 	<form method="post">
 		{% csrf_token %}
 		
+
 		{{ form.query_id.label_tag }} {{ form.query_id }}
 		
 		<div>
@@ -20,6 +21,14 @@
 		<div>
 			{{ form.param3.label_tag }} {{ form.param3 }}
 		</div>
+		<div>
+			{{ form.param4.label_tag }} {{ form.param4 }}
+		</div>
+		
+
+		<p>1. If no parameters are given, default values will be used</p>
+		<p>2. Some queries need less than 4 parameters, leave empty the rest </p>
+		<p>3. Check <a href="https://www.alexdelis.eu/M149/projects-F24/M149-Project01.pdf">project description</a> to see what each parameter means</p>
 
 		<button type="submit">Run Query</button>
 		

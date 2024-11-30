@@ -42,7 +42,6 @@ def insert_report_view(request):
 	if request.method == 'POST':
 		form = ReportForm(request.POST)
 		if form.is_valid():
-			# form.save()
 			message = "Insert of report with dr_no %s was successful!" % form.cleaned_data['dr_no']
 			print(form.as_p)
 	else:

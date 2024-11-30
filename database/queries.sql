@@ -265,6 +265,35 @@ LIMIT 1;
 
 
 -- query 11
+SELECT 
+	a.name AS area_name, r.date_occ
+FROM
+	report as r
+	JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
+	JOIN report_crime r_c ON r.dr_no = r_c.report_dr_no
+	JOIN crime c ON r_c.crime_id = c.id
+	JOIN area a ON r_a.area_id = a.id
+WHERE
+	c.description = 'CHILD ANNOYING (17YRS & UNDER)'
+GROUP BY
+	a.name, r.date_occ
+HAVING
+	COUNT(*) > 1
+INTERSECT
+SELECT
+	a.name AS area_name, r.date_occ
+FROM
+	report r
+	JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
+	JOIN report_crime r_c ON r.dr_no = r_c.report_dr_no
+	JOIN crime c ON r_c.crime_id = c.id
+	JOIN area a ON r_a.area_id = a.id
+WHERE
+	c.description = 'THEFT OF IDENTITY'
+GROUP BY
+	a.name, r.date_occ
+HAVING 
+	COUNT(*) > 1;
 
 -- DROP SCHEMA public CASCADE;
 -- CREATE SCHEMA public;

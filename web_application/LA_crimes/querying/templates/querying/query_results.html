@@ -1,42 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>LA crimes</title>
+	<meta charset="UTF-8">
+	<title>LA crimes</title>
 </head>
 <body>
-    <h1>LA-CRIME</h1>
+	<h1>LA-CRIME</h1>
 
-    </br>
-    <a href="{% url 'query_view' %}">Go back to query page</a>
-    </br>
-    <a href="{% url 'main_view' %}">Go back to main page</a>
+	</br>
+	<a href="{% url 'query_view' %}">Go back to query page</a>
+	</br>
+	<a href="{% url 'main_view' %}">Go back to main page</a>
 
-    {% if results %}
-        <h2>Query Results for {{query_name}}</h2>
-        {% if query %}
-        <div>{{ query | safe }}</div>
-        {% endif %}
-        <table border="1">
-            <thead>
-                <tr>
-                {% for column in columns %}
-                    <td><b>{{column}}</b></td>
-                {% endfor %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for result in results %}
-                    <tr>
-                        {% for field in result%}
-                            <td>{{field}}</td>
-                        {% endfor %}
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
+	<h3> {{query_name}}</h3>
+	<hr width="100%" size="2">
+
+	{% if query %}
+	<div>{{ query | safe }}</div>
+	{% endif %}
+
+	<h2>Results for {{query_name}}</h2>
+
+	<hr width="100%" size="2">
+	
+	{% if results %}
+		<table border="1">
+			<thead>
+				<tr>
+				{% for column in columns %}
+					<td><b>{{column}}</b></td>
+				{% endfor %}
+				</tr>
+			</thead>
+			<tbody>
+				{% for result in results %}
+					<tr>
+						{% for field in result%}
+							<td>{{field}}</td>
+						{% endfor %}
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	{% else %}
+	<p> <b>No Results</b> </p>
+	{% endif %}
 
 
 </body>
 </html>
+ 

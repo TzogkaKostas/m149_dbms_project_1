@@ -89,8 +89,11 @@ def execute_query(query_id, params):
 				cursor.execute(QUERIES[12], [510])
 			results = cursor.fetchall()
 		elif query_id == 13: # query 11
-			columns = ['crime_id', 'num_reports']
-			cursor.execute(QUERIES[13], ['18:00:00', '22:00:00'])
+			columns = ['area_name', 'date_occ']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[13], [params[0], params[1]])
+			else:
+				cursor.execute(QUERIES[13], ['CHILD ANNOYING (17YRS & UNDER)', 'THEFT OF IDENTITY'])
 			results = cursor.fetchall()
 		elif query_id == 14: # query 12
 			columns = ['crime_id', 'num_reports']
@@ -103,8 +106,6 @@ def execute_query(query_id, params):
 		else:
 			results = ['else']
 		
-		print(cursor.query)
-
 		query = cursor.query.decode('utf-8').replace('\n', '<br>').replace('\t', '&nbsp;' * 4)
 
 	return results, columns, query
@@ -385,5 +386,38 @@ QUERIES = {
 	HAVING COUNT(*)>1
 	ORDER BY diff_without_CRIME desc
 	LIMIT 1;
+	""",
+
+	13:"""
+	SELECT 
+		a.name AS area_name, r.date_occ
+	FROM
+		report as r
+		JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
+		JOIN report_crime r_c ON r.dr_no = r_c.report_dr_no
+		JOIN crime c ON r_c.crime_id = c.id
+		JOIN area a ON r_a.area_id = a.id
+	WHERE
+		c.description = 'CHILD ANNOYING (17YRS & UNDER)'
+	GROUP BY
+		a.name, r.date_occ
+	HAVING
+		COUNT(*) > 1
+	INTERSECT
+	SELECT
+		a.name AS area_name, r.date_occ
+	FROM
+		report r
+		JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
+		JOIN report_crime r_c ON r.dr_no = r_c.report_dr_no
+		JOIN crime c ON r_c.crime_id = c.id
+		JOIN area a ON r_a.area_id = a.id
+	WHERE
+		c.description = 'THEFT OF IDENTITY'
+	GROUP BY
+		a.name, r.date_occ
+	HAVING 
+		COUNT(*) > 1;
 	"""
+
 }

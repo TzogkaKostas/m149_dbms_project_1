@@ -15,10 +15,11 @@ class QueryForm(forms.Form):
 	param1 = forms.CharField(required=False, label="Parameter 1")
 	param2 = forms.CharField(required=False, label="Parameter 2")
 	param3 = forms.CharField(required=False, label="Parameter 3")
+	param4 = forms.CharField(required=False, label="Parameter 4")
 
 	def get_params(self):
 		params = []
-		for i in range(1, 3 + 1):
+		for i in range(1, 4 + 1):
 			params.append(self.cleaned_data.get(f'param{i}'))
 
 		return params
@@ -40,7 +41,7 @@ class ReportForm(forms.ModelForm):
 		
 	def get_params(self):
 		params = []
-		for i in range(1, 3 + 1):
+		for i in range(1, 4 + 1):
 			params.append(self.cleaned_data.get(f'param{i}'))
 
 		return params
