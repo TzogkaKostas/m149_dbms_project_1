@@ -97,8 +97,11 @@ def execute_query(query_id, params):
 				cursor.execute(QUERIES[13], ['CHILD ANNOYING (17YRS & UNDER)', 'THEFT OF IDENTITY'])
 			results = cursor.fetchall()
 		elif query_id == 14: # query 12
-			columns = ['crime_id', 'num_reports']
-			cursor.execute(QUERIES[14], ['18:00:00', '22:00:00'])
+			columns = ['crime_id', 'weapon_id', 'date_occ', 'num_reports_per_diff_area']
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[14], [params[0], params[1]])
+			else:
+				cursor.execute(QUERIES[14], ['2020-01-01', '2024-01-01'])			
 			results = cursor.fetchall()
 		elif query_id == 15: # query 13
 			columns = ['crime_id', 'num_reports']
@@ -204,11 +207,10 @@ QUERIES = {
 	""",
 
 	5: """
-	-- query 5
-	-- Square is defined with 2 points
+	-- Box Square is defined with 2 points
 	-- bottom-left point: x1, y1
 	-- top-right point: x2, y2
-	-- Example points (3, 1) and (6, 4)
+	-- Example points (-118.5, -118.2) and (34.0, 34.5)
 	SELECT 
 		r_c.crime_id, COUNT(*) AS num_crimes
 	FROM
@@ -427,6 +429,25 @@ QUERIES = {
 		a.name, r.date_occ
 	HAVING 
 		COUNT(*) > 1;
+	""",
+
+	14:"""
+	SELECT
+		r_c.crime_id, r_w.weapon_id, r.date_occ, COUNT(DISTINCT r_a.area_id) AS num_reports_per_diff_area
+		FROM report r
+		JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
+		JOIN report_weapon r_w ON r.dr_no = r_w.report_dr_no
+		JOIN report_crime r_c ON r.dr_no = r_c.report_dr_no
+	WHERE
+		r.date_occ BETWEEN %s AND %s
+	GROUP BY
+		r_c.crime_id, r_w.weapon_id, r.date_occ
+	HAVING
+		COUNT(DISTINCT r_a.area_id) > 1;
+	""",
+
+	15:"""
+
 	""",
 
 	16: """
