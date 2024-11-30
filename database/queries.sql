@@ -1,3 +1,14 @@
+-- query 0
+-- search reports by an area name
+SELECT
+	r.*, a.name as area_name
+FROM
+	report AS r
+	JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
+	JOIN area AS a ON r_a.area_id = a.id
+WHERE
+	a.name = 'Central';
+
 -- query 1
 SELECT
 	crime_id, COUNT(*) AS num_reports
