@@ -5,122 +5,153 @@ def execute_query(query_id, params):
 	columns = []
 	query = "..."
 	results = ['None']
+	sql_params = []
 
 	with connection.cursor() as cursor:
 		if query_id == 1:
 			columns = ['crime_id', 'num_reports']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[1], [params[0], params[1]])
+				sql_params = [params[0], params[1]]
 			else:
-				cursor.execute(QUERIES[1], ['18:00:00', '22:00:00'])
+				sql_params = ['18:00:00', '22:00:00']
+			cursor.execute(QUERIES[1], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 2:
 			columns = ['date_occ', 'num_reports']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[2], [params[0], params[1], params[2]])
+				sql_params = [params[0], params[1], params[2]]
 			else:
-				cursor.execute(QUERIES[2], [813, '18:00:00', '22:00:00'])
+				sql_params = [813, '18:00:00', '22:00:00']
+			cursor.execute(QUERIES[2], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 3:
 			columns = ['area_id', 'crime_id', 'num_crimes']
 			# the same parameter is needed twice
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[3], [params[0], params[0]])
+				sql_params = [params[0], params[0]]
 			else:
-				cursor.execute(QUERIES[3], ['2020-01-01', '2020-01-01']) 
+				sql_params = ['2020-01-01', '2020-01-01']
+			cursor.execute(QUERIES[3], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 4:
 			columns = ['hours', 'reports_per_hour']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[4], [params[0], params[1]])
+				sql_params = [params[0], params[1]]
 			else:
-				cursor.execute(QUERIES[4], ['2020-01-01', '2024-01-01'])			
+				sql_params = ['2020-01-01', '2024-01-01']
+			cursor.execute(QUERIES[4], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 5:
 			columns = ['crime_id', 'num_crimes']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[5], [params[0], params[1], params[2], params[3]])
+				sql_params = [params[0], params[1], params[2], params[3]]
 			else:
-				cursor.execute(QUERIES[5], [-118.5, -118.2, 34.0, 34.5])
+				sql_params = [-118.5, -118.2, 34.0, 34.5]
+			cursor.execute(QUERIES[5], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 6:
 			columns = ['area_name', 'days', 'num_crimes']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[6], [params[0], params[1]])
+				sql_params = [params[0], params[1]]
 			else:
-				cursor.execute(QUERIES[6], ['2020-01-01', '2024-01-01'])	
+				sql_params = ['2020-01-01', '2024-01-01']
+			cursor.execute(QUERIES[6], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 7: # query 6b
 			columns = ['district_id', 'days', 'num_crimes']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[7], [params[0], params[1]])
+				sql_params = [params[0], params[1]]
 			else:
-				cursor.execute(QUERIES[7], ['2020-01-01', '2024-01-01'])	
+				sql_params = ['2020-01-01', '2024-01-01']
+			cursor.execute(QUERIES[7], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 8: # query 7
 			columns = ['crime1', 'crime2']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[8], [params[0], params[1]])
+				sql_params = [params[0], params[1]]
 			else:
-				cursor.execute(QUERIES[8], ['2020-01-01', '2024-01-01'])
+				sql_params = ['2020-01-01', '2024-01-01']
+			cursor.execute(QUERIES[8], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 9: # query 8
 			columns = ['crime1']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[9], [params[0]])
+				sql_params = [params[0]]
 			else:
-				cursor.execute(QUERIES[9], [998])
+				sql_params = [998]
+			cursor.execute(QUERIES[9], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 10: # query 9
 			columns = ['age_group', 'weapon_id', 'num_weapons']
 			cursor.execute(QUERIES[10])
 			results = cursor.fetchall()
+
 		elif query_id == 11: # query 10a
 			columns = ['area_id', 'diff_without_time']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[11], [params[0]])
+				sql_params = [params[0]]
 			else:
-				cursor.execute(QUERIES[11], [510])
+				sql_params = [510]
+			cursor.execute(QUERIES[11], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 12: # query 10b
 			columns = ['district_id', 'diff_without_time']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[12], [params[0]])
+				sql_params = [params[0]]
 			else:
-				cursor.execute(QUERIES[12], [510])
+				sql_params = [510]
+			cursor.execute(QUERIES[12], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 13: # query 11
 			columns = ['area_name', 'date_occ']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[13], [params[0], params[1]])
+				sql_params = [params[0], params[1]]
 			else:
-				cursor.execute(QUERIES[13], ['CHILD ANNOYING (17YRS & UNDER)', 'THEFT OF IDENTITY'])
+				sql_params = ['CHILD ANNOYING (17YRS & UNDER)', 'THEFT OF IDENTITY']
+			cursor.execute(QUERIES[13], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 14: # query 12
 			columns = ['crime_id', 'weapon_id', 'date_occ', 'num_reports_per_diff_area']
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[14], [params[0], params[1]])
+				sql_params = [params[0], params[1]]
 			else:
-				cursor.execute(QUERIES[14], ['2020-01-01', '2024-01-01'])			
+				sql_params = ['2020-01-01', '2024-01-01']
+			cursor.execute(QUERIES[14], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 15: # query 13
 			columns = ['crime_id', 'num_reports']
-			cursor.execute(QUERIES[15], ['18:00:00', '22:00:00'])
+			sql_params = ['18:00:00', '22:00:00']
+			cursor.execute(QUERIES[15], sql_params)
 			results = cursor.fetchall()
+
 		elif query_id == 16: # query by area
-			columns = ["dr_no", "date_rptd", "date_occ", "time_occ", 
-			  			"victim_age", "victim_sex", "victim_descent",
-						"location", "cross_street", "latitude", "longitude",
+			columns = ["dr_no", "date_rptd", "date_occ", "time_occ",
+					   	"victim_age", "victim_sex", "victim_descent",
+					   	"location", "cross_street", "latitude", "longitude",
 						"area_name"]
 			if any(p != "" for p in params):
-				cursor.execute(QUERIES[16], [params[0]])
+				sql_params = [params[0]]
 			else:
-				cursor.execute(QUERIES[16], ['Central'])
+				sql_params = ['Central']
+			cursor.execute(QUERIES[16], sql_params)
 			results = cursor.fetchall()
-		
+
 		query = cursor.query.decode('utf-8').replace('\n', '<br>').replace('\t', '&nbsp;' * 4)
 
-	return results, columns, query
+	return results, columns, query, sql_params
 
 
 QUERIES = {

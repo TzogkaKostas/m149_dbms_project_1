@@ -19,6 +19,11 @@
 	<div>{{ query | safe }}</div>
 	{% endif %}
 
+	{% if sql_params %}
+	<p>Params used: </p>
+	<div>{{ sql_params }}</div>
+	{% endif %}
+
 	<h2>Results for {{query_name}}</h2>
 
 	<hr width="100%" size="2">
