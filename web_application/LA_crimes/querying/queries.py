@@ -1,21 +1,13 @@
 from django.db import connection
 
 def execute_query(query_id, params):
-	print("query_id", query_id)
+	print("query_id selected: ", query_id)
 	columns = []
 	query = "..."
+	results = ['None']
+
 	with connection.cursor() as cursor:
-		if query_id == 0:
-			columns = ["dr_no", "date_rptd", "date_occ", "time_occ", 
-			  			"victim_age", "victim_sex", "victim_descent",
-						"location", "cross_street", "latitude", "longitude",
-						"area_name"]
-			if any(p != "" for p in params):
-				cursor.execute(QUERIES[0], [params[0]])
-			else:
-				cursor.execute(QUERIES[0], ['Central'])
-			results = cursor.fetchall()
-		elif query_id == 1:
+		if query_id == 1:
 			columns = ['crime_id', 'num_reports']
 			if any(p != "" for p in params):
 				cursor.execute(QUERIES[1], [params[0], params[1]])
@@ -112,8 +104,16 @@ def execute_query(query_id, params):
 			columns = ['crime_id', 'num_reports']
 			cursor.execute(QUERIES[15], ['18:00:00', '22:00:00'])
 			results = cursor.fetchall()
-		else:
-			results = ['else']
+		elif query_id == 16: # query by area
+			columns = ["dr_no", "date_rptd", "date_occ", "time_occ", 
+			  			"victim_age", "victim_sex", "victim_descent",
+						"location", "cross_street", "latitude", "longitude",
+						"area_name"]
+			if any(p != "" for p in params):
+				cursor.execute(QUERIES[16], [params[0]])
+			else:
+				cursor.execute(QUERIES[16], ['Central'])
+			results = cursor.fetchall()
 		
 		query = cursor.query.decode('utf-8').replace('\n', '<br>').replace('\t', '&nbsp;' * 4)
 
@@ -121,17 +121,6 @@ def execute_query(query_id, params):
 
 
 QUERIES = {
-	0: """
-	SELECT
-		r.*, a.name as area_name
-	FROM
-		report AS r
-		JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
-		JOIN area AS a ON r_a.area_id = a.id
-	WHERE
-		a.name = %s;
-	""",
-
 	1: """
 	SELECT
 		crime_id, COUNT(*) AS num_reports
@@ -438,6 +427,17 @@ QUERIES = {
 		a.name, r.date_occ
 	HAVING 
 		COUNT(*) > 1;
-	"""
+	""",
+
+	16: """
+	SELECT
+		r.*, a.name as area_name
+	FROM
+		report AS r
+		JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
+		JOIN area AS a ON r_a.area_id = a.id
+	WHERE
+		a.name = %s;
+	""",
 
 }

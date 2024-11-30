@@ -24,7 +24,7 @@ def query_view(request):
 		
 		if form.is_valid():
 			query_id = int(form.cleaned_data['query_id'])
-			query_name = form.fields['query_id'].choices[query_id][1]
+			query_name = form.fields['query_id'].choices[query_id-1][1]
 	
 			params = form.get_params()  
 			results, columns, query = execute_query(query_id, params) 
