@@ -1,5 +1,158 @@
 from django.db import connection
 
+g_insertion = False
+
+def check_if_exists(cursor, table, id_name, id):
+	query = f"SELECT COUNT(*) FROM {table} WHERE {id_name} = %s"
+	cursor.execute(query, [id])
+	return cursor.fetchone()[0]
+
+def insert_data_part_1(cursor, data):
+	if check_if_exists(cursor, 'report', 'dr_no', data[0]):
+		return False
+	
+	cursor.execute("SET datestyle = 'MDY';")
+
+	insert_query = "INSERT INTO report " + \
+						" VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+
+	cursor.execute(insert_query, data)
+
+	return True
+
+def insert_data_part_2(cursor, table, data):
+	global g_insertion
+
+	if check_if_exists(cursor, table, 'id', data[0]):
+		return
+	
+	insert_query = "INSERT INTO " + table + " VALUES (%s, %s)"
+	cursor.execute(insert_query, data)
+
+	g_insertion = True
+
+def insert_data_part_3(cursor, table, data):
+	global g_insertion
+
+	if check_if_exists(cursor, table, 'report_dr_no', data[0]):
+		return
+	
+	insert_query = "INSERT INTO " + table + " VALUES (%s, %s)"
+	cursor.execute(insert_query, data)
+
+	g_insertion = True
+
+def insert_data_part_4(cursor, data):
+	global g_insertion
+
+	if check_if_exists(cursor, 'report_crime', 'report_dr_no', data[0]):
+		return
+	
+	insert_query = "INSERT INTO report_crime" + " VALUES (%s, %s, %s)"
+	cursor.execute(insert_query, data)
+
+	g_insertion = True
+
+def insert_data_part_5(cursor, dr_no, data):
+	global g_insertion
+
+	if check_if_exists(cursor, 'report_mocode', 'report_dr_no', dr_no):
+		return
+	
+	data = [(dr_no, mocode) for mocode in data.split()]
+
+	insert_query = "INSERT INTO report_mocode " + " VALUES (%s, %s)"
+
+	cursor.executemany(insert_query, data)
+
+	g_insertion = True
+
+def insert_data(report_data):
+	global g_insertion
+
+	dr_no = report_data['DR_NO']
+	date_rptd = report_data.get('Date_Rptd')
+	date_occ = report_data.get('DATE_OCC')
+	time_occ = report_data.get('TIME_OCC')
+	area = report_data.get('AREA')
+	area_name = report_data.get('AREA_NAME')
+	rpt_dist_no = report_data.get('Rpt_Dist_No')
+	crm_cd = report_data.get('Crm_Cd')
+	crm_cd_desc = report_data.get('Crm_Cd_Desc')
+	mocodes = report_data.get('Mocodes')
+	vict_age = report_data.get('Vict_Age')
+	vict_sex = report_data.get('Vict_Sex')
+	vict_descent = report_data.get('Vict_Descent')
+	premis_cd = report_data.get('Premis_Cd')
+	premis_desc = report_data.get('Premis_Desc')
+	weapon_used_cd = report_data.get('Weapon_Used_Cd')
+	weapon_desc = report_data.get('Weapon_Desc')
+	status = report_data.get('Status')
+	status_desc = report_data.get('Status_Desc')
+	crm_cd_1 = report_data.get('Crm_Cd_1')
+	crm_cd_2 = report_data.get('Crm_Cd_2')
+	crm_cd_3 = report_data.get('Crm_Cd_3')
+	crm_cd_4 = report_data.get('Crm_Cd_4')
+	location = report_data.get('LOCATION')
+	cross_street = report_data.get('Cross_Street')
+	lat = report_data.get('LAT')
+	lon = report_data.get('LON')
+
+	report_data = [
+		dr_no, date_rptd, date_occ, time_occ,
+		vict_age, vict_sex, vict_descent,
+		location, cross_street, lat, lon
+	]
+
+	cursor = connection.cursor()
+
+	g_insertion = False
+
+	insertion_status = insert_data_part_1(cursor, report_data)
+	if not insertion_status: 
+		print("already inserted")
+		return False
+		
+
+	if area:
+		insert_data_part_2(cursor, 'area', [area, area_name])
+		insert_data_part_3(cursor, 'report_area', [dr_no, area])
+	if premis_cd:
+		insert_data_part_2(cursor, 'premise', [premis_cd, premis_desc])
+		insert_data_part_3(cursor, 'report_premise', [dr_no, premis_cd])
+	if weapon_used_cd:
+		insert_data_part_2(cursor, 'weapon', [weapon_used_cd, weapon_desc])
+		insert_data_part_3(cursor, 'report_weapon', [dr_no, weapon_used_cd])
+	if status:
+		insert_data_part_2(cursor, 'status', [status, status_desc])
+		insert_data_part_3(cursor, 'report_status', [dr_no, status])
+	if rpt_dist_no:
+		insert_data_part_3(cursor, 'report_district', [dr_no, rpt_dist_no])
+
+	if crm_cd:
+		insert_data_part_2(cursor, 'crime', [crm_cd, crm_cd_desc])
+		insert_data_part_4(cursor, [dr_no, crm_cd, 1])
+	if crm_cd_2:
+		insert_data_part_2(cursor, 'crime', [crm_cd_2, ''])
+		insert_data_part_4(cursor, [dr_no, crm_cd_2, 2])
+	if crm_cd_3:
+		insert_data_part_2(cursor, 'crime', [crm_cd_3, ''])
+		insert_data_part_4(cursor, [dr_no, crm_cd_3, 3])
+	if crm_cd_4:
+		insert_data_part_2(cursor, 'crime', [crm_cd_4, ''])
+		insert_data_part_4(cursor, [dr_no, crm_cd_4, 4])
+
+	if mocodes:
+		insert_data_part_5(cursor, dr_no, mocodes)
+
+	connection.commit()
+
+	cursor.close()
+	connection.close()
+
+	return g_insertion
+
+
 def execute_query(query_id, params):
 	print("query_id selected: ", query_id)
 	columns = []

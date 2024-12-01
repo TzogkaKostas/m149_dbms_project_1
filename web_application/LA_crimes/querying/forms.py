@@ -25,23 +25,46 @@ class QueryForm(forms.Form):
 		return params
 	
 
-class ReportForm(forms.ModelForm):
-	class Meta:
-		model = Report
-		fields = [
-			'dr_no', 'date_rptd', 'date_occ', 'time_occ', 'victim_age',
-			'victim_sex', 'victim_descent', 'location', 'cross_street', 
-			'latitude', 'longitude'
-		]
-		widgets = {
-			'date_rptd': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
-			'date_occ': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
-			'time_occ': forms.TimeInput(attrs={'type': 'time'}),
-		}
+class ReportForm(forms.Form):
+	DR_NO = forms.CharField(max_length=9)
+	Date_Rptd = forms.DateTimeField(required=False)
+	DATE_OCC = forms.DateTimeField(required=False)
+	TIME_OCC = forms.TimeField(required=False)
+	AREA = forms.CharField(max_length=255, required=False)
+	AREA_NAME = forms.CharField(max_length=255, required=False)
+	Rpt_Dist_No = forms.CharField(max_length=255, required=False)
+	Part_1_2 = forms.CharField(max_length=1, required=False)
+	Crm_Cd = forms.CharField(max_length=255, required=False)
+	Crm_Cd_Desc = forms.CharField(max_length=255, required=False)
+	Mocodes = forms.CharField(max_length=255, required=False)
+	Vict_Age = forms.IntegerField(required=False)
+	Vict_Sex = forms.CharField(max_length=1, required=False)
+	Vict_Descent = forms.CharField(max_length=1, required=False)
+	Premis_Cd = forms.CharField(max_length=255, required=False)
+	Premis_Desc = forms.CharField(max_length=255, required=False)
+	Weapon_Used_Cd = forms.CharField(max_length=255, required=False)
+	Weapon_Desc = forms.CharField(max_length=255, required=False)
+	Status = forms.CharField(max_length=255, required=False)
+	Status_Desc = forms.CharField(max_length=255, required=False)
+	Crm_Cd_1 = forms.CharField(max_length=255, required=False)
+	Crm_Cd_2 = forms.CharField(max_length=255, required=False)
+	Crm_Cd_3 = forms.CharField(max_length=255, required=False)
+	Crm_Cd_4 = forms.CharField(max_length=255, required=False)
+	LOCATION = forms.CharField(max_length=255, required=False)
+	Cross_Street = forms.CharField(max_length=255, required=False)
+	LAT = forms.FloatField(required=False)
+	LON = forms.FloatField(required=False)
+
+	# Widgets for date and time fields
+	widgets = {
+		'Date_Rptd': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
+		'DATE_OCC': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
+		'TIME_OCC': forms.TimeInput(attrs={'type': 'time'}),
+	}
 		
 	def get_params(self):
 		params = []
-		for i in range(1, 4 + 1):
+		for i in range(1, 11 + 1):
 			params.append(self.cleaned_data.get(f'param{i}'))
 
 		return params

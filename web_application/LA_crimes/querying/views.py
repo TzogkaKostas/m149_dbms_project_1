@@ -1,7 +1,8 @@
-from django.shortcuts import render, redirect
-from .models import Area, Weapon
+from django.shortcuts import render
 from .forms import QueryForm, ReportForm
-from .queries import execute_query
+from .queries import execute_query, insert_data
+
+g_insertion = False
 
 
 def get_result_html(query_id):
@@ -45,8 +46,12 @@ def insert_report_view(request):
 	if request.method == 'POST':
 		form = ReportForm(request.POST)
 		if form.is_valid():
-			message = "Insert of report with dr_no %s was successful!" % form.cleaned_data['dr_no']
-			print(form.as_p)
+			insertion_status = insert_data(form.cleaned_data)
+
+			if insertion_status:
+				message = "Insert of report with DR_NO %s was successful!" % form.cleaned_data['DR_NO']
+			else:
+				message = "Insertion failed..."
 	else:
 		form = ReportForm()
 

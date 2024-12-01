@@ -8,17 +8,18 @@
 <body>
     <h1>LA-CRIME</h1>
 
+	{% if message %}
+	<h2>{{ message }}</h2>
+	{% endif %}
+
+	</br>
+	<a href="{% url 'main_view' %}">Go back to main page</a>
+
 	<form method="post">
 		{% csrf_token %}
 		{{ form.as_p }}
 		<button type="submit">Submit Report</button>
 	</form>
 
-	</br></br></br></br></br></br>
-	<a href="{% url 'main_view' %}">Go back to main page</a>
-
-	{% if message %}
-		<h2>{{ message }}</h2>
-	{% endif %}
 </body>
 </html>
