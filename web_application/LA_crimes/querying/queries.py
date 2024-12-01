@@ -623,7 +623,7 @@ QUERIES = {
 		JOIN report_weapon r_w ON r.dr_no = r_w.report_dr_no
 		JOIN report_crime r_c ON r.dr_no = r_c.report_dr_no
 	WHERE
-		r.date_occ BETWEEN %s AND %s
+		r.time_occ BETWEEN %s AND %s
 	GROUP BY
 		r_c.crime_id, r_w.weapon_id, r.date_occ
 	HAVING

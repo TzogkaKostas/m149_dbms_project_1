@@ -315,7 +315,7 @@ SELECT
 	JOIN report_weapon r_w ON r.dr_no = r_w.report_dr_no
 	JOIN report_crime r_c ON r.dr_no = r_c.report_dr_no
 WHERE
-	r.date_occ BETWEEN '2020-01-01' AND '2024-01-01'
+	r.time_occ BETWEEN '10:00:00' AND '22:00:00'
 GROUP BY
 	r_c.crime_id, r_w.weapon_id, r.date_occ
 HAVING
