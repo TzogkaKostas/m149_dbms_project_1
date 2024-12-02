@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS public.area
 (
     id integer NOT NULL,
     name character varying(255),
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    UNIQUE (name)
 );
 
 CREATE TABLE IF NOT EXISTS public.crime
