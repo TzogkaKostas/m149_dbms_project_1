@@ -2,6 +2,7 @@ import pandas as pd
 import psycopg2
 from numpy import nan
 import sys
+import time
 
 def insert_data_part_1(dataframe):
 	df_columns = ["DR_NO",
@@ -94,8 +95,7 @@ def insert_data_part_5(df):
 
 def get_data_file():
 	folder_name = "../../data_project_1/"
-	file_name = "Crime_Data_from_2020_to_Present_20241027.csv"
-	file_path = folder_name + file_name
+	file_path = folder_name + "Crime_Data_from_2020_to_Present_20241027.csv"
 	file_path_100 = folder_name + "temp_100.csv"
 	file_path_10000 = folder_name + "temp_10000.csv"
 
@@ -108,6 +108,7 @@ def get_data_file():
 
 	return selected_file
 
+start = time.time()
 
 data_file = get_data_file()
 print(data_file)
@@ -132,18 +133,23 @@ df.loc[df['Status Desc'] == 'UNK', ['Status']] = 'CC'
 df = df.replace(float('nan'), None)
 
 # populate table: report
+print("part 1...")
 insert_data_part_1(df)
 
 # populate table: area, premise, weapon, status
+print("part 2...")
 insert_data_part_2(df)
 
 # populate table: report_area, report_premise, report_weapon, report_status, report_district
+print("part 3...")
 insert_data_part_3(df)
 
 # populate table: crime, report_crime
+print("part 4...")
 insert_data_part_4(df)
 
 # populate table: report_mocode
+print("part 5...")
 insert_data_part_5(df)
 
 
@@ -151,3 +157,7 @@ conn.commit()
 
 cursor.close()
 conn.close()
+
+
+end = time.time()
+print('Elapsed Time:', (end - start)/60)
