@@ -1,0 +1,26 @@
+# Database design
+
+## Normalization
+The normalization could be partitioned in the following 5 parts/steps:
+
+Step 1:
+- A table named `report` was created to store the basic information for each report. The fields are `DR_NO`, `Date Rptd`, `DATE OCC`, `TIME OCC`, `Vict Age`, `Vict Sex`, `Vict Descent`, `LOCATION`, `Cross Street`, `LAT` and `LON`. `DR_NO` was selected as primary key.
+
+Step 2:
+- `AREA NAME`, `Premis Desc`, `Weapon Desc` and `Status Desc` fields are the same for each `AREA`, `Premis Cd`, `Weapon Used Cd` and `Status`, accordingly. To decrease data redundancy, 4 seperate tables, `area`, `premise`, `weapon` and `status`, were created for these fields. `AREA`, `Premis Cd`, `Weapon Used Cd` and `Status` fields were selected as primary keys.
+
+Step 3:
+- The seperation of Step 2 makes the need of creating the tables `report_area`, `report_premise`, `report_weapon` and `report_status` in order to relate table `report` with each of these tables. Each table has 2 fields. The first one, which is the primary key, is `DR_NO`. The second field is the primary key of the tables `area`, `premise`, `weapon` and `status`, accordingly. These tables make queries on areas, premises, weapons and status more efficient.
+- Also, a table named `report_district` was created. It contains fields `DR_NO`, which is the primary key, and `Rpt Dist No`. This table could be avoided and `Rpt Dist No` could be added as field in in table `report`. However, there are queries which need to search for reports per district. So having a seperate table for this could make those queries more efficient.
+
+Step 4:
+- For crimes, a table named `crime` was created. It contains `Crm Cd`, which is the primary key, and `Crm Cd Desc` as fields. 
+- Also, a table named `report_crime` was created. It contains fields `DR_NO`, which is the primary key, `Crm Cd` and `category_code`. `category_code` was needed to distinguish between fields `Crm Cd 1`, `Crm Cd 2`, `Crm Cd 3` and `Crm Cd 4`.
+
+Step 5:
+- For mocodes, a table named `report_mocode` was created. It contains `DR_NO` and `mocode_id` as fields. Both fields are part of the primary because each report can have multiple mocodes.
+
+## Indices
+Based on the project requirements indices were mostly needed for the primary key of each table. However, PostgreSQL automatically creates indices on primary keys of tables.
+
+Therefore, only one additional index was created on field `name` of table `area` because of query 0 (search for all incidents that took place in a specific area).
