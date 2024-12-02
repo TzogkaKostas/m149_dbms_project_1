@@ -477,7 +477,7 @@ QUERIES = {
 	WHERE
 		r_c1.report_dr_no = r_c2.report_dr_no AND
 		r_c1.crime_id < r_c2.crime_id AND
-		r_a.area_id = (SELECT r_a.area_id FROM most_reported_area)
+		r_a.area_id = (SELECT area_id FROM most_reported_area)
 	ORDER BY r_c1.crime_id, r_c2.crime_id;
 	""",
 
@@ -523,7 +523,7 @@ QUERIES = {
 	)
 
 	SELECT 
-		CONCAT(outer_query.age_group * 5, ' <= x < ', outer_query.age_group * 5) AS age_group,
+		CONCAT((outer_query.age_group - 1) * 5, ' <= x < ', outer_query.age_group * 5) AS age_group,
 		outer_query.weapon_id,
 		outer_query.num_weapons
 	FROM ( 
