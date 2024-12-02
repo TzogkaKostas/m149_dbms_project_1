@@ -280,11 +280,11 @@ def execute_query(query_id, params):
 			if any(p != "" for p in params):
 				sql_params = [params[0], params[1]]
 			else:
-				sql_params = ['2020-01-01', '2024-01-01']
+				sql_params = ['18:00:00', '22:00:00']
 			cursor.execute(QUERIES[14], sql_params)
 			results = cursor.fetchall()
 
-		elif query_id == 15: # query 13
+		elif query_id == 15: # query 13 - TODO
 			columns = ['crime_id', 'num_reports']
 			sql_params = ['18:00:00', '22:00:00']
 			cursor.execute(QUERIES[15], sql_params)
@@ -309,6 +309,7 @@ def execute_query(query_id, params):
 
 QUERIES = {
 	1: """
+	-- query 1
 	SELECT
 		crime_id, COUNT(*) AS num_reports
 	FROM 
@@ -321,6 +322,7 @@ QUERIES = {
 	""",
 
 	2: """
+	-- query 2
 	SELECT
 		r.date_occ, COUNT(*) AS num_reports
 	FROM 
@@ -333,6 +335,7 @@ QUERIES = {
 	""",
 
 	3: """
+	-- query 3
 	SELECT 
 		outer_query.area_id,
 		outer_query.crime_id,
@@ -377,6 +380,7 @@ QUERIES = {
 	""",
 
 	4: """
+	-- query 4
 	SELECT 
 		DATE_TRUNC('hour', r.time_occ) AS hours,
 		COUNT(*) AS reports_per_hour
@@ -391,6 +395,7 @@ QUERIES = {
 	""",
 
 	5: """
+	-- query 5
 	-- Box Square is defined with 2 points
 	-- bottom-left point: x1, y1
 	-- top-right point: x2, y2
@@ -410,6 +415,7 @@ QUERIES = {
 	""",
 
 	6: """
+	-- query 6a
 	-- for areas
 	SELECT 
 		a.name,
@@ -429,6 +435,7 @@ QUERIES = {
 	""",
 
 	7: """
+	-- query 6b
 	-- for districts
 	SELECT 
 		r_d.district_id,
@@ -447,6 +454,7 @@ QUERIES = {
 	""",
 
 	8: """
+	-- query 7
 	WITH most_reported_area AS (
 		SELECT
 			r_a.area_id
@@ -474,6 +482,7 @@ QUERIES = {
 	""",
 
 	9: """
+	-- query 8
 	SELECT 
 		crime1
 	FROM
@@ -496,6 +505,7 @@ QUERIES = {
 	""",
 
 	10: """
+	-- query 9
 	WITH weapons_per_age_group AS (
 		SELECT 
 			WIDTH_BUCKET(r.victim_age, 0, 100, 20) AS age_group,
@@ -534,6 +544,7 @@ QUERIES = {
 	""",
 
 	11: """
+	-- query 10a
 	SELECT 
 		area_id, MAX(no_crime) AS diff_without_crime
 	FROM (
@@ -559,6 +570,7 @@ QUERIES = {
 	""",
 
 	12: """
+	-- query 10b
 	SELECT 
 		district_id, MAX(no_crime) AS diff_without_crime
 	FROM (
@@ -579,11 +591,12 @@ QUERIES = {
 	)
 	GROUP BY district_id
 	HAVING COUNT(*)>1
-	ORDER BY diff_without_CRIME desc
+	ORDER BY diff_without_crime desc
 	LIMIT 1;
 	""",
 
-	13:"""
+	13: """
+	-- query 11
 	SELECT 
 		a.name AS area_name, r.date_occ
 	FROM
@@ -593,7 +606,7 @@ QUERIES = {
 		JOIN crime c ON r_c.crime_id = c.id
 		JOIN area a ON r_a.area_id = a.id
 	WHERE
-		c.description = 'CHILD ANNOYING (17YRS & UNDER)'
+		c.description = %s
 	GROUP BY
 		a.name, r.date_occ
 	HAVING
@@ -608,16 +621,17 @@ QUERIES = {
 		JOIN crime c ON r_c.crime_id = c.id
 		JOIN area a ON r_a.area_id = a.id
 	WHERE
-		c.description = 'THEFT OF IDENTITY'
+		c.description = %s
 	GROUP BY
 		a.name, r.date_occ
 	HAVING 
 		COUNT(*) > 1;
 	""",
 
-	14:"""
+	14: """
+	-- query 12
 	SELECT
-		r_c.crime_id, r_w.weapon_id, r.date_occ, COUNT(DISTINCT r_a.area_id) AS num_reports_per_diff_area
+		r_c.crime_id, r_w.weapon_id, r.date_rptd, COUNT(DISTINCT r_a.area_id) AS num_reports_per_diff_area
 		FROM report r
 		JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
 		JOIN report_weapon r_w ON r.dr_no = r_w.report_dr_no
@@ -625,16 +639,19 @@ QUERIES = {
 	WHERE
 		r.time_occ BETWEEN %s AND %s
 	GROUP BY
-		r_c.crime_id, r_w.weapon_id, r.date_occ
+		r_c.crime_id, r_w.weapon_id, r.date_rptd
 	HAVING
 		COUNT(DISTINCT r_a.area_id) > 1;
 	""",
 
-	15:"""
+	15: """
+	-- query 13
 
 	""",
 
 	16: """
+	-- query 0
+	-- search reports by an area name
 	SELECT
 		r.*, a.name as area_name
 	FROM

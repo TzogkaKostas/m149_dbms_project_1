@@ -309,7 +309,7 @@ HAVING
 
 -- query 12
 SELECT
-	r_c.crime_id, r_w.weapon_id, r.date_occ, COUNT(DISTINCT r_a.area_id) AS num_reports_per_diff_area
+	r_c.crime_id, r_w.weapon_id, r.date_rptd, COUNT(DISTINCT r_a.area_id) AS num_reports_per_diff_area
 	FROM report r
 	JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
 	JOIN report_weapon r_w ON r.dr_no = r_w.report_dr_no
@@ -317,10 +317,39 @@ SELECT
 WHERE
 	r.time_occ BETWEEN '10:00:00' AND '22:00:00'
 GROUP BY
-	r_c.crime_id, r_w.weapon_id, r.date_occ
+	r_c.crime_id, r_w.weapon_id, r.date_rptd
 HAVING
 	COUNT(DISTINCT r_a.area_id) > 1;
 
+
+-- query 13 - TODO
+SELECT 
+    dr_no,
+    date_occ,
+    area_name,
+    weapon_description,
+    crime_description
+FROM (
+    SELECT 
+        r.dr_no,
+        r.date_occ,
+        a.name AS area_name,
+        w.description AS weapon_description,
+        c.description AS crime_description,
+        COUNT(*) OVER (PARTITION BY r.date_occ, r_a.area_id, r_w.weapon_id, r_c.crime_id) AS num_reports
+    FROM 
+        report r
+        JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
+        JOIN report_weapon r_w ON r.dr_no = r_w.report_dr_no
+        JOIN weapon w ON r_w.weapon_id = w.id
+        JOIN report_crime r_c ON r.dr_no = r_c.report_dr_no
+        JOIN crime c ON r_c.crime_id = c.id
+        JOIN area a ON r_a.area_id = a.id
+    WHERE 
+        r.date_occ BETWEEN '2020-01-01' AND '2024-01-01'
+)
+WHERE 
+    num_reports = 8;
 
 -- DROP SCHEMA public CASCADE;
 -- CREATE SCHEMA public;
