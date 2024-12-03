@@ -4,8 +4,9 @@ import sys
 
 
 def get_data_file():
-    folder_name = "../data_project_1/"
+    folder_name = "../../data_project_1/"
     file_name = "Crime_Data_from_2020_to_Present_20241027.csv"
+    file_name = "Crime_Data_from_2020_to_Present_20241203.csv"
     file_path = folder_name + file_name
     file_path_100 = folder_name + "temp_100.csv"
     file_path_10000 = folder_name + "temp_10000.csv"
@@ -21,30 +22,37 @@ def get_data_file():
 
 
 data_file = get_data_file()
+print(data_file)
 
 
 df = pd.read_csv(data_file)
 
-df = df.replace(float('nan'), None)
+print(df)
+
+res = df.loc[df['DR_NO'] == 201810575]
+# res = df.loc[df['DR_NO'].duplicated()]
+
+print(res)
+
+exit()
+
+# df = df.replace(float('nan'), None)
 
 print(df.dtypes)
-# print(df.iloc[0])
-print("\n"*10)
+# # print(df.iloc[0])
+# print("\n"*10)
 
 
-print(df.iloc[0][['DR_NO', 'Crm Cd', 'Crm Cd 1', 'Crm Cd 2']])
-print(df.iloc[1][['DR_NO', 'Crm Cd', 'Crm Cd 1', 'Crm Cd 2']])
-exit()
+# print(df.iloc[0][['DR_NO', 'Crm Cd', 'Crm Cd 1', 'Crm Cd 2']])
+# print(df.iloc[1][['DR_NO', 'Crm Cd', 'Crm Cd 1', 'Crm Cd 2']])
+# exit()
 
 
 for index, row in df.iterrows():
-    entry = row['Crm Cd']
-    entry1 = row['Crm Cd 1']
-    if entry != entry1:
+    entry = row['DR_NO']
+    if entry == '202112404':
         print(row)
-        print(entry)
-        print(entry1)
-        # break
+        break
 
 
 # print(df.iloc[196651])
