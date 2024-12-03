@@ -309,15 +309,14 @@ HAVING
 
 -- query 12
 SELECT
-	r_c.crime_id, r_w.weapon_id, r.date_rptd, COUNT(DISTINCT r_a.area_id) AS num_reports_per_diff_area
+	r.date_rptd, r_w.weapon_id, COUNT(r.dr_no) AS num_reports
 	FROM report r
-	JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
 	JOIN report_weapon r_w ON r.dr_no = r_w.report_dr_no
-	JOIN report_crime r_c ON r.dr_no = r_c.report_dr_no
+	JOIN report_area r_a ON r.dr_no = r_a.report_dr_no
 WHERE
 	r.time_occ BETWEEN '10:00:00' AND '22:00:00'
 GROUP BY
-	r_c.crime_id, r_w.weapon_id, r.date_rptd
+	 r.date_rptd, r_w.weapon_id
 HAVING
 	COUNT(DISTINCT r_a.area_id) > 1;
 
