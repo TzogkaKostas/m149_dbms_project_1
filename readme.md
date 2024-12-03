@@ -8,6 +8,10 @@
   - a png of the ERD schema designed in pgAdmin 4 v8
 - `create_la_crime_db.sql`
   - generated script for the creation of postgresql tables
+- `create_indices_la_crime_db.sql`
+  - script for the creation of indices
+- `database_design.md`
+  - a file which describes how the database was designed and how it was populated with data
 - `process_data.py`
   - file that reads and parses data from the .csv file and inserts it into the database
 - `queries.sql`
@@ -24,6 +28,8 @@ This directory contains the code for the web application written in Django.
 
 1. Use `./database/create_la_crime_db.sql` file to create the database
 2. Use `./database/process_data.py` file to read and parse the data from the .csv file and insert it into the database 
+3. Use `./database/create_indices_la_crime_db.sql` file to create the indices
+  
 
 ### Start the web application
 
@@ -33,16 +39,5 @@ This directory contains the code for the web application written in Django.
 ### Use web application
 
 - `http://localhost:8000/querying/`: This is the main page of the website. It contains 2 links to the subpages.
--  `http://localhost:8000/querying/query/`: Querying of data. Here, the use is able to execute one of 13 + 1 queries.
--  `http://localhost:8000/querying/insert_report/`: Insertion of data. Here, the use is able to enter a new reported crime.
-
-
-# Data cleaning
-The following actions were needed in order to handle some inconsistent values in the dataset:
-
-- victic_age: int because there is an entry with 3 characters (120)
-- df.loc[df['Status Desc'] == 'UNK', ['Status']] = 'CC': needed because
-crime: concat verically all crime codes and drop duplicates.
-- dropping duplicates is needed for keeping only the crime codes that 
-        contain a non-empty description.
-- crime and mocode: many-to-many relation
+-  `http://localhost:8000/querying/query/`: Querying of data. Here, the user is able to execute one of 13 + 1 queries.
+-  `http://localhost:8000/querying/insert_report/`: Insertion of data. Here, the user is able to enter a new reported crime.

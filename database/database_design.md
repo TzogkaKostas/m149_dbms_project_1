@@ -21,6 +21,15 @@ Step 5:
 - For mocodes, a table named `report_mocode` was created. It contains `DR_NO` and `mocode_id` as fields. Both fields are part of the primary because each report can have multiple mocodes.
 
 ## Indices
-Based on the project requirements indices were mostly needed for the primary key of each table. However, PostgreSQL automatically creates indices on primary keys of tables.
+Based on the project requirements, indices are mostly needed on primary keys. There was no need to create indices on primary keys because PostgreSQL automatically creates them.
 
-Therefore, only one additional index was created on field `name` of table `area` because of query 0 (search for all incidents that took place in a specific area).
+Also, indices were created on columns `date_occ`, `date_rptd`, `time_occ`. 
+`date_occ`, `date_rptd` and `time_occ` are very frequently used in _range_ queries which means that a b+tree can greatly improve the performance.
+
+
+## Data cleaning
+The following actions were needed in order to handle some inconsistent values in the dataset:
+
+- victic_age: smallint was chosen as type because there was an entry with 3 characters (120)
+- df.loc[df['Status Desc'] == 'UNK', ['Status']] = 'CC': This was needed because there are entries with field 'Status DESC' equal to 'UNK' but 'Status' empty.
+- There are cases where 'Crm Cd' is not equal to 'Crm Cd 1'. This is ignored.
