@@ -91,7 +91,7 @@ ORDER BY hours;
 -- Square is defined with 2 points
 -- bottom-left point: x1, y1
 -- top-right point: x2, y2
--- Example points (3, 1) and (6, 4) 
+-- Example points (34.0, -118.4) and (34.1, -118.2) 
 SELECT 
 	r_c.crime_id, COUNT(*) AS num_crimes
 FROM
@@ -99,8 +99,8 @@ FROM
 	JOIN report AS r ON r_c.report_dr_no = r.dr_no
 WHERE
 	r_c.category_code = 1
-	AND (r.longitude > -118.5 AND  r.longitude < -118.2)
-	AND (r.latitude > 34.0 AND  r.longitude < 34.5)
+	AND (r.latitude > 34.0 AND  r.latitude < 34.1)
+	AND (r.longitude > -118.4 AND  r.longitude < -118.2)
 GROUP BY
 	r_c.crime_id
 ORDER BY r_c.crime_id;

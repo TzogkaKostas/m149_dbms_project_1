@@ -187,6 +187,7 @@ def execute_query(query_id, params):
 			else:
 				sql_params = ['2020-01-01', '2020-01-01']
 			cursor.execute(QUERIES[3], sql_params)
+			sql_params = sql_params[0]
 			results = cursor.fetchall()
 
 		elif query_id == 4:
@@ -201,9 +202,11 @@ def execute_query(query_id, params):
 		elif query_id == 5:
 			columns = ['crime_id', 'num_crimes']
 			if any(p != "" for p in params):
-				sql_params = [params[0], params[1], params[2], params[3]]
+				sql_params = [params[0], params[2], params[1], params[3]]
 			else:
-				sql_params = [-118.5, -118.2, 34.0, 34.5]
+				sql_params = [34.0, 34.1, -118.4, -118.2]
+
+			sql_params = [sql_params[0], sql_params[2], sql_params[1],sql_params[3]]
 			cursor.execute(QUERIES[5], sql_params)
 			results = cursor.fetchall()
 
@@ -399,7 +402,7 @@ QUERIES = {
 	-- Box Square is defined with 2 points
 	-- bottom-left point: x1, y1
 	-- top-right point: x2, y2
-	-- Example points (-118.5, -118.2) and (34.0, 34.5)
+	-- Example points (34.0, -118.4) and (34.1, -118.2)
 	SELECT 
 		r_c.crime_id, COUNT(*) AS num_crimes
 	FROM
@@ -407,8 +410,8 @@ QUERIES = {
 		JOIN report AS r ON r_c.report_dr_no = r.dr_no
 	WHERE
 		r_c.category_code = 1
+		AND (r.latitude > %s AND  r.latitude < %s)
 		AND (r.longitude > %s AND  r.longitude < %s)
-		AND (r.latitude > %s AND  r.longitude < %s)
 	GROUP BY
 		r_c.crime_id
 	ORDER BY r_c.crime_id;
