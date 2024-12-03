@@ -8,6 +8,8 @@ def check_if_exists(cursor, table, id_name, id):
 	return cursor.fetchone()[0]
 
 def insert_data_part_1(cursor, data):
+	global g_insertion
+
 	if check_if_exists(cursor, 'report', 'dr_no', data[0]):
 		return False
 	
@@ -17,6 +19,8 @@ def insert_data_part_1(cursor, data):
 						" VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
 
 	cursor.execute(insert_query, data)
+
+	g_insertion = True
 
 	return True
 
@@ -106,13 +110,16 @@ def insert_data(report_data):
 
 	cursor = connection.cursor()
 
-	g_insertion = False
+	# g_insertion = False
+
+	print(g_insertion)
 
 	insertion_status = insert_data_part_1(cursor, report_data)
 	if not insertion_status: 
 		print("already inserted")
 		return False
-		
+	
+	print(g_insertion)
 
 	if area:
 		insert_data_part_2(cursor, 'area', [area, area_name])
