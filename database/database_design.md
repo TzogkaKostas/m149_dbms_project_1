@@ -15,7 +15,40 @@ Step 3:
 
 Step 4:
 - For crimes, a table named `crime` was created. It contains `Crm Cd`, which is the primary key, and `Crm Cd Desc` as fields. 
-- Also, a table named `report_crime` was created. It contains fields `DR_NO`, which is the primary key, `Crm Cd` and `category_code`. `category_code` was needed to distinguish between fields `Crm Cd 1`, `Crm Cd 2`, `Crm Cd 3` and `Crm Cd 4`.
+- Also, a table named `report_crime` was created. It contains fields `DR_NO`, which is the primary key, `Crm Cd` and `category_code`. `category_code` was needed to distinguish between fields `Crm Cd 1`, `Crm Cd 2`, `Crm Cd 3` and `Crm Cd 4`. Below a simple example shows how `crime` and `report_crime` tables will look after the insertion of 2 example entries.
+  
+#### `crime`
+| DR_NO     | Crm Cd 1 | Crm Cd Desc          | Crm Cd 2 | Crm Cd 3 | Crm Cd 4 |
+|-----------|----------|----------------------|----------|----------|----------|
+| 190326475 | 510      | VEHICLE - STOLEN     | 480      | 343      |          |
+| 200106753 | 330      | BURGLARY FROM VEHICLE| 998      | 812      |          |
+
+---
+
+#### `crime`
+
+| crime_id   | crime_description        |
+|------------|--------------------------|
+| 510        | VEHICLE - STOLEN         |
+| 480        | NULL                     |
+| 343        | NULL                     |
+| 330        | BURGLARY FROM VEHICLE    |
+| 998        | NULL                     |
+| 812        | NULL                     |
+
+---
+
+#### `report_crime`
+
+| report_dr_no | crime_id | category_code |
+|--------------|----------|---------------|
+| 190326475    | 510      | 1             |
+| 190326475    | 480      | 2             |
+| 190326475    | 343      | 3             |
+| 200106753    | 330      | 1             |
+| 200106753    | 998      | 2             |
+| 200106753    | 812      | 3             |
+
 
 Step 5:
 - For mocodes, a table named `report_mocode` was created. It contains `DR_NO` and `mocode_id` as fields. Both fields are part of the primary because each report can have multiple mocodes.
