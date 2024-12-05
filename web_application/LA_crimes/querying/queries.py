@@ -213,8 +213,9 @@ def execute_query(query_id, params):
 			else:
 				sql_params = [34.0, 34.1, -118.4, -118.2]
 
-			sql_params = [sql_params[0], sql_params[2], sql_params[1],sql_params[3]]
 			cursor.execute(QUERIES[5], sql_params)
+			sql_params = [sql_params[0], sql_params[2], sql_params[1],sql_params[3]]
+			print(cursor.query)
 			results = cursor.fetchall()
 
 		elif query_id == 6:
