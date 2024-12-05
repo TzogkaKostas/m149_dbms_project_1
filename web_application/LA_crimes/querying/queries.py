@@ -294,9 +294,12 @@ def execute_query(query_id, params):
 			cursor.execute(QUERIES[14], sql_params)
 			results = cursor.fetchall()
 
-		elif query_id == 15: # query 13 - TODO
-			columns = ['crime_id', 'num_reports']
-			sql_params = ['18:00:00', '22:00:00']
+		elif query_id == 15: # query 13
+			columns = ['date_occ', 'area_name', 'weapon_description', 'crime_description', 'list_of_dr_no']
+			if any(p != "" for p in params):
+				sql_params = [params[0], params[1], params[2]]
+			else:
+				sql_params = ['10:00:00', '22:00:00', 10]
 			cursor.execute(QUERIES[15], sql_params)
 			results = cursor.fetchall()
 
@@ -654,8 +657,25 @@ QUERIES = {
 	""",
 
 	15: """
-	-- query 13
-
+	SELECT 
+		r.date_occ, a.name as area_name, w.description as weapon_description,
+		c.description as crime_description, ARRAY_AGG(r.dr_no) as list_of_dr_no
+	FROM 
+		report AS r
+		JOIN report_area AS r_a ON r.dr_no = r_a.report_dr_no
+		JOIN report_weapon AS r_w ON r.dr_no = r_w.report_dr_no
+		JOIN report_crime AS r_c ON r.dr_no = r_c.report_dr_no
+		JOIN area as a on a.id = r_a.area_id
+		JOIN weapon as w on w.id = r_w.weapon_id
+		JOIN crime as c on c.id = r_c.crime_id
+	WHERE
+		r.time_occ BETWEEN %s AND %s
+	GROUP BY
+		r.date_occ, a.name, w.description, c.description
+	HAVING
+		COUNT(r.dr_no) = %s
+	ORDER BY
+		r.date_occ, a.name, w.description, c.description
 	""",
 
 	16: """
