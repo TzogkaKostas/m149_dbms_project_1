@@ -287,7 +287,7 @@ def execute_query(query_id, params):
 			results = cursor.fetchall()
 
 		elif query_id == 14: # query 12
-			columns = ['crime_id', 'weapon_id', 'date_occ', 'num_reports_per_diff_area']
+			columns = ['date_rptd', 'weapon_id', 'num_reports']
 			if any(p != "" for p in params):
 				sql_params = [params[0], params[1]]
 			else:
